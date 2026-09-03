@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@200;300;400;500&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>
+  :root {
+    --bg:oklch(0.145 0 0); --bg2:oklch(0.205 0 0); --fg:oklch(0.985 0 0);
+    --muted:oklch(0.708 0 0); --muted2:oklch(0.85 0 0);
+    --border:oklch(1 0 0 / 0.12); --border2:oklch(1 0 0 / 0.14); --border3:oklch(1 0 0 / 0.18); --border4:oklch(1 0 0 / 0.2);
+    --accent:oklch(0.75 0.02 75);
+    --navScrimStart:oklch(0.145 0 0 / 0.85); --navScrimEnd:oklch(0.145 0 0 / 0);
+  }
+  [data-theme="light"] {
+    --bg:oklch(0.985 0 0); --bg2:oklch(0.94 0 0); --fg:oklch(0.145 0 0);
+    --muted:oklch(0.45 0 0); --muted2:oklch(0.32 0 0);
+    --border:oklch(0 0 0 / 0.10); --border2:oklch(0 0 0 / 0.13); --border3:oklch(0 0 0 / 0.16); --border4:oklch(0 0 0 / 0.22);
+    --accent:oklch(0.4 0.02 75);
+    --navScrimStart:oklch(0.985 0 0 / 0.85); --navScrimEnd:oklch(0.985 0 0 / 0);
+  }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Roboto",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:var(--fg); text-decoration:none; }
+  a:hover { color:var(--accent); }
+  ::selection { background:var(--accent); color:var(--bg); }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes cue { 0%,100% { transform:translateY(0); opacity:.5 } 50% { transform:translateY(7px); opacity:1 } }
+  input, textarea, button, select { font-family:inherit; }
+  @media (max-width:999px) {
+    .work-card-img { height:32vh !important; min-height:160px !important; }
+    .work-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:16px !important; }
+    .work-grid > a { min-width:0 !important; }
+    .work-grid > a span { font-size:15px !important; overflow-wrap:anywhere; }
+  }
+</style>
+</helmet>
+
+<nav style="position:fixed;top:0;left:0;right:0;z-index:100;display:grid;grid-template-columns:{{ navCols }};align-items:center;gap:24px;padding:22px 40px;background:linear-gradient(var(--navScrimStart), var(--navScrimEnd))">
+  <div style="display:{{ navGroupDisplay }};align-items:center;justify-content:flex-end;gap:22px">
+    <a href="#" data-en="Home" onClick="{{ goHome }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Acasă</a>
+    <a href="#" data-en="Portfolio" onClick="{{ goWork }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Portofoliu</a>
+    <a href="#" data-en="About" onClick="{{ goAbout }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Despre</a>
+  </div>
+  <a href="#" onClick="{{ goHome }}" style="display:flex;flex-direction:column;align-items:{{ logoAlign }};gap:3px;justify-self:{{ logoJustify }}">
+    <span style="font-size:15px;font-weight:400;letter-spacing:0.22em;text-transform:uppercase;white-space:nowrap">Alexandru Ciobanu</span>
+    <span data-en="Event photography" style="font-size:9.5px;font-weight:400;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted)">Fotografie de eveniment</span>
+  </a>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:30px">
+    <div style="display:{{ navGroupDisplay }};align-items:center;justify-content:flex-start;gap:22px">
+      <a href="#" data-en="Photo" onClick="{{ goPricingPhoto }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Foto</a>
+      <a href="#" data-en="Photo Video" onClick="{{ goPricingVideo }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Foto Video</a>
+      <a href="#" data-en="Journal" onClick="{{ goJournal }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Jurnal</a>
+      <a href="#" data-en="Contact" onClick="{{ goContact }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Contact</a>
+    </div>
+    <div style="display:{{ navGroupDisplay }};align-items:center;gap:14px">
+      <button onClick="{{ toggleLang }}" aria-label="Toggle language" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:none;border:0;color:var(--fg);font-size:10.5px;font-weight:500;letter-spacing:0.04em">{{ langLabel }}</button>
+      <button onClick="{{ toggleTheme }}" aria-label="Toggle theme" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:none;border:0;color:var(--fg)">{{ themeIcon }}</button>
+    </div>
+  </div>
+  <button onClick="{{ toggleMenu }}" aria-label="Meniu" style="display:{{ hamburgerDisplay }};position:absolute;top:50%;right:40px;transform:translateY(-50%);z-index:210;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:34px;height:34px;background:none;border:0;padding:0;cursor:pointer">
+    <span style="display:block;position:{{ menuIconPos }};width:22px;height:1px;background:var(--fg);transform:{{ menuIconTop }}"></span>
+    <span style="display:block;position:{{ menuIconPos }};width:22px;height:1px;background:var(--fg);transform:{{ menuIconBottom }}"></span>
+  </button>
+</nav>
+
+<div style="position:fixed;inset:0;z-index:90;background:var(--bg);display:{{ menuOverlayDisplay }};flex-direction:column">
+  <div style="height:78px;flex-shrink:0"></div>
+  <div style="display:flex;flex-direction:column;gap:30px;padding:96px 40px 0">
+    <a href="#" data-en="Home" onClick="{{ goHome }}" style="font-size:26px;font-weight:200;letter-spacing:-0.01em">Acasă</a>
+    <a href="#" data-en="Portfolio" onClick="{{ goWork }}" style="font-size:26px;font-weight:200;letter-spacing:-0.01em">Portofoliu</a>
+    <a href="#" data-en="About" onClick="{{ goAbout }}" style="font-size:26px;font-weight:200;letter-spacing:-0.01em">Despre</a>
+    <a href="#" data-en="Photo" onClick="{{ goPricingPhoto }}" style="font-size:26px;font-weight:200;letter-spacing:-0.01em">Foto</a>
+    <a href="#" data-en="Photo Video" onClick="{{ goPricingVideo }}" style="font-size:26px;font-weight:200;letter-spacing:-0.01em">Foto Video</a>
+    <a href="#" data-en="Journal" onClick="{{ goJournal }}" style="font-size:26px;font-weight:200;letter-spacing:-0.01em">Jurnal</a>
+    <a href="#" data-en="Contact" onClick="{{ goContact }}" style="font-size:26px;font-weight:200;letter-spacing:-0.01em">Contact</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:22px;margin-top:auto;padding:0 40px 24px">
+    <button onClick="{{ toggleLang }}" aria-label="Toggle language" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:none;border:1px solid var(--border3);color:var(--fg);font-size:10.5px;font-weight:500;letter-spacing:0.04em">{{ langLabel }}</button>
+    <button onClick="{{ toggleTheme }}" aria-label="Toggle theme" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:none;border:1px solid var(--border3);color:var(--fg)">{{ themeIcon }}</button>
+  </div>
+</div>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div>
+  <sc-if value="{{ heroA }}" hint-placeholder-val="{{ true }}">
+  <header style="position:relative;height:100vh;min-height:620px">
+    <div style="position:fixed;inset:0;z-index:-1;overflow:hidden">
+      <sc-for list="{{ slides }}" as="s" hint-placeholder-count="3">
+        <div style="position:absolute;inset:0;transition:opacity 1.8s ease;opacity:{{ s.opacity }}">
+          <image-slot id="{{ s.id }}" shape="rect" placeholder="{{ s.hint }}" src="{{ s.src }}"></image-slot>
+        </div>
+      </sc-for>
+      <div style="position:absolute;inset:0;background:linear-gradient(oklch(0.145 0 0 / 0.5), oklch(0.145 0 0 / 0.15) 45%, oklch(0.145 0 0 / 0.8));pointer-events:none"></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:26px;padding:0 40px 82px;text-align:center;pointer-events:none">
+      <h1 data-en="Real moments, caught mid-motion" style="margin:0;font-size:clamp(40px,6.4vw,104px);font-weight:200;line-height:1;letter-spacing:-0.02em;text-wrap:balance;color:oklch(0.985 0 0)">Momente reale,<br>prinse din mers</h1>
+    </div>
+  </header>
+  </sc-if>
+
+  <sc-if value="{{ heroB }}" hint-placeholder-val="{{ false }}">
+  <header style="display:grid;grid-template-columns:minmax(320px,42%) 1fr;min-height:100vh">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:28px;padding:140px 56px 72px">
+      <span data-en="Event photographer · since 2014" style="font-size:10px;font-weight:500;letter-spacing:0.36em;text-transform:uppercase;color:var(--muted)">Fotograf de evenimente · din 2014</span>
+      <h1 data-en="Real moments, caught mid-motion" style="margin:0;font-size:clamp(38px,4.6vw,74px);font-weight:200;line-height:1.02;letter-spacing:-0.02em">Momente reale,<br>prinse din mers</h1>
+      <p data-en="I photograph events across Neamț and beyond — weddings, corporate parties, concerts. Unposed, close to the people, with light left as it was." style="margin:0;max-width:38ch;font-size:16px;font-weight:300;line-height:1.75;color:var(--muted);text-wrap:pretty">Fotografiez evenimente în Neamț și în toată țara — nunți, petreceri corporate, concerte. Fără poze regizate, aproape de oameni, cu lumina lăsată așa cum a fost.</p>
+      <a href="#" onClick="{{ goWork }}" style="align-self:flex-start;border-bottom:1px solid var(--accent);padding-bottom:5px;font-size:10.5px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase" data-en="See the portfolio">Vezi portofoliul</a>
+    </div>
+    <div style="position:relative;min-height:60vh">
+      <image-slot id="hero-split" shape="rect" placeholder="Foto verticală, cuplu" src="454286645_1039405747906597_3517901511346-mtk6410z-x63k.jpg"></image-slot>
+    </div>
+  </header>
+  </sc-if>
+
+  <sc-if value="{{ heroC }}" hint-placeholder-val="{{ false }}">
+  <header style="position:relative;padding:112px 40px 40px">
+    <div style="position:relative;height:78vh;min-height:520px;border:1px solid var(--border2)">
+      <div style="position:absolute;inset:14px">
+        <image-slot id="hero-frame" shape="rect" placeholder="Foto orizontală, full-bleed" src="459093670_1065863295260842_8403079896275-mtk63ay1-plgj.jpg"></image-slot>
+      </div>
+      <div style="position:absolute;left:14px;right:14px;bottom:14px;height:55%;background:linear-gradient(transparent, oklch(0.145 0 0 / 0.88));pointer-events:none"></div>
+      <div style="position:absolute;left:24px;bottom:40px;right:24px;pointer-events:none">
+        <span data-en="01 — Selected work" style="font-size:10px;font-weight:500;letter-spacing:0.36em;text-transform:uppercase;color:oklch(0.85 0 0)">01 — Lucrări alese</span>
+        <h1 data-en="Real moments, caught mid-motion" style="margin:14px 0 0;font-size:clamp(36px,5.6vw,88px);font-weight:200;line-height:1.02;letter-spacing:-0.02em;color:oklch(0.985 0 0)">Momente reale,<br>prinse din mers</h1>
+      </div>
+    </div>
+  </header>
+  </sc-if>
+
+  <div style="position:relative;z-index:1;background:var(--bg)">
+  <section style="max-width:980px;margin:0 auto;padding:110px 40px">
+    <p data-en="An event is one evening, a few hours — and hundreds of moments that won't happen twice. I stay close, I don't interrupt, and I photograph what's already happening: a glance, the light on stage, a handshake, the people who showed up just for this." style="margin:0;font-size:clamp(20px,2.3vw,30px);font-weight:200;line-height:1.6;letter-spacing:-0.01em;text-wrap:pretty">Un eveniment e o seară, câteva ore — și sute de momente care nu se repetă. Stau aproape, nu întrerup și fotografiez ce se întâmplă deja: o privire, lumina de pe scenă, o strângere de mână, oamenii care au venit special pentru asta.</p>
+  </section>
+
+  <section style="position:relative;padding-bottom:40px;padding-left:{{ worksPadX }};padding-right:{{ worksPadX }}">
+    <div style="display:flex;gap:4px;align-items:flex-start">
+      <sc-for list="{{ workColumns }}" as="col" hint-placeholder-count="4">
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0">
+          <sc-for list="{{ col.items }}" as="it" hint-placeholder-count="2">
+            <div style="min-width:0;overflow:hidden;height:{{ it.height }}">
+              <div style="width:100%;height:100%;transition:transform .5s ease" style-hover="transform:scale(1.06)">
+                <image-slot id="{{ it.id }}" shape="rect" placeholder="{{ it.hint }}" src="{{ it.src }}"></image-slot>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;justify-content:center;padding-top:40px">
+      <a href="#" onClick="{{ goWork }}" data-en="All galleries" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Toate galeriile</a>
+    </div>
+  </section>
+
+  <section style="max-width:900px;margin:0 auto;padding:260px 40px;text-align:center">
+  <div style="max-width:760px;margin:0 auto;min-height:180px;position:relative">
+    <sc-for list="{{ testiSlides }}" as="t" hint-placeholder-count="3">
+      <blockquote style="position:absolute;inset:0;margin:0;transition:opacity 1.2s ease;opacity:{{ t.opacity }};font-size:clamp(22px,2.6vw,34px);font-weight:200;line-height:1.55;letter-spacing:-0.01em;text-wrap:pretty">
+        “{{ t.text }}”
+        <footer style="margin-top:28px;font-style:normal;font-size:10.5px;font-weight:500;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted)">{{ t.author }}</footer>
+      </blockquote>
+    </sc-for>
+  </div>
+  </section>
+
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
+
+<div style="position:fixed;inset:0;z-index:-1;overflow:hidden">
+  <sc-for list="{{ aboutHeroSlides }}" as="s" hint-placeholder-count="3">
+    <div style="position:absolute;inset:0;transition:opacity 1.8s ease;opacity:{{ s.opacity }}">
+      <image-slot id="{{ s.id }}" shape="rect" placeholder="{{ s.hint }}" src="{{ s.src }}"></image-slot>
+    </div>
+  </sc-for>
+  <div style="position:absolute;inset:0;background:linear-gradient(oklch(0.145 0 0 / 0.35), oklch(0.145 0 0 / 0.6));pointer-events:none"></div>
+</div>
+<div style="height:100vh;position:relative">
+  <div style="position:absolute;left:24px;bottom:40px;right:24px;pointer-events:none">
+    <span style="font-family:'Dancing Script',cursive;font-size:clamp(48px,7.5vw,120px);font-weight:700;line-height:1;color:oklch(0.985 0 0)">Despre</span>
+  </div>
+</div>
+
+<div style="position:relative;z-index:1;background:var(--bg)">
+<section style="padding:{{ aboutBandPad }};text-align:center">
+  <h1 data-en="Honest photographs, made to last." style="margin:0 auto;max-width:16ch;font-size:clamp(30px,3.6vw,50px);font-weight:200;line-height:1.2;letter-spacing:-0.02em;text-wrap:balance">Fotografii oneste, făcute să reziste timpului.</h1>
+  <p style="margin:22px 0 0;font-size:11px;font-weight:500;letter-spacing:0.3em;text-transform:uppercase;color:var(--muted)">
+    <span data-en="A team">O echipă</span><br>
+    <span data-en="with a passion for event photography">cu o pasiune pentru fotografia de eveniment</span>
+  </p>
+</section>
+
+<section style="padding:{{ aboutSecPad }}">
+  <div style="display:grid;grid-template-columns:{{ aboutHeroCols }};gap:48px;max-width:1400px;margin:0 auto;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span data-en="For more than" style="font-size:13px;font-weight:300;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)">De peste</span>
+      <span style="font-size:clamp(72px,10vw,128px);font-weight:200;line-height:0.9;letter-spacing:-0.03em">12</span>
+      <span data-en="years" style="font-size:20px;font-weight:300">ani</span>
+      <span data-en="I photograph the events people remember" style="margin-top:18px;font-size:16px;font-weight:300;line-height:1.6;color:var(--muted2)">fotografiez evenimentele pe care oamenii și le amintesc</span>
+    </div>
+    <div style="height:{{ aboutPortraitH2 }};max-height:{{ aboutPortraitMax2 }};min-height:{{ aboutPortraitMin2 }}"><image-slot id="about-portrait" shape="rect" placeholder="Portret Alexandru" src="454286645_1039405747906597_3517901511346-mtk64eni-uh71.jpg"></image-slot></div>
+  </div>
+</section>
+
+<section style="max-width:900px;margin:0 auto;padding:{{ aboutSecPad }}">
+  <h2 data-en="Capturing the moment" style="margin:0;font-size:clamp(28px,3.2vw,44px);font-weight:200;letter-spacing:-0.02em">Captez momentul</h2>
+  <p data-en="Event photography isn't about a single well-exposed picture — it's a whole series of images that tell the story of the day. I look for the balance between what happens on its own and the light that reveals it." style="margin:26px 0 0;font-size:20px;font-weight:300;line-height:1.6;letter-spacing:-0.01em;text-wrap:pretty">Fotografia de eveniment nu e despre o singură poză bine expusă, ci despre o serie de imagini care povestesc întreaga zi. Caut echilibrul între ce se întâmplă de la sine și lumina care îl pune în valoare.</p>
+  <p data-en="I prefer a documentary approach: photographing from a distance, without directing, letting people be themselves. When it's needed, I step in to find the light and the frame — always careful to keep each person's own character." style="margin:26px 0 0;font-size:17px;font-weight:300;line-height:1.8;color:var(--muted2);text-wrap:pretty">Prefer stilul documentar: fotografiez de la distanță, fără să regizez, lăsând oamenii să fie ei înșiși. Când e nevoie, mă implic pentru a găsi lumina și cadrul potrivit, mereu cu grijă să păstrez personalitatea fiecăruia.</p>
+  <p data-en="It started with a borrowed camera at a cousin's wedding, and I stayed hooked on that way of looking at things. What I look for hasn't changed since: the moment before the posed one, the light that changes everything, the people who don't notice me." style="margin:22px 0 0;font-size:17px;font-weight:300;line-height:1.8;color:var(--muted2);text-wrap:pretty">Am început cu un aparat împrumutat, la nunta unui văr, și am rămas prins de acel fel de a privi lucrurile. Ce caut nu s-a schimbat de atunci: momentul de dinaintea pozei, lumina care schimbă tot, oamenii care nu mă observă.</p>
+</section>
+</div>
+
+<section style="padding:{{ aboutBandPad }};text-align:center;background:transparent">
+  <h2 style="margin:0;font-size:clamp(22px,2.4vw,32px);font-weight:200;font-style:italic;letter-spacing:-0.01em;color:oklch(0.985 0 0)">Autentic <span style="font-style:normal;font-weight:300">și</span> rafinat</h2>
+  <p data-en="For couples who value presence, beauty, and meaning." style="margin:18px 0 0;font-size:14px;font-weight:300;font-style:italic;letter-spacing:0.02em;color:oklch(0.9 0 0)">Pentru cupluri care prețuiesc prezența, frumusețea și sensul.</p>
+  <p data-en="I make images that feel honest in the moment, and just as powerful years from now." style="margin:6px 0 0;font-size:14px;font-weight:300;font-style:italic;letter-spacing:0.02em;color:oklch(0.9 0 0)">Fac imagini care se simt sincere în momentul lor și la fel de puternice și peste ani.</p>
+</section>
+
+<div style="position:relative;z-index:1;background:var(--bg)">
+<section style="max-width:900px;margin:0 auto;padding:{{ aboutBioPad }}">
+  <div style="display:grid;grid-template-columns:{{ aboutBioCols }};gap:36px;align-items:start">
+    <div style="height:220px"><image-slot id="about-alexandru-photo" shape="rect" placeholder="Alexandru" src="459093670_1065863295260842_8403079896275-mtk64odm-hv6u.jpg"></image-slot></div>
+    <div>
+      <h2 style="margin:0 0 20px;font-size:26px;font-weight:200;letter-spacing:-0.01em">Alexandru</h2>
+      <p data-en="I photograph events across Neamț county and beyond, always looking for the moment before the posed one — a glance, the light on stage, a handshake, the people who showed up just for this. Every couple and every event is different, and so are the images I make; I never want to hand anyone a copy of someone else's day." style="margin:0;font-size:17px;font-weight:300;line-height:1.8;color:var(--muted2);text-wrap:pretty">Fotografiez evenimente în Neamț și în toată țara, mereu în căutarea momentului de dinaintea pozei — o privire, lumina de pe scenă, o strângere de mână, oamenii care au venit special pentru asta. Fiecare cuplu și fiecare eveniment e diferit, și la fel sunt și imaginile pe care le fac; nu vreau să dau nimănui o copie a zilei altcuiva.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<section style="padding:{{ aboutBandPad }};text-align:center">
+  <div style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:26px;align-items:center">
+    <h2 data-en="Are we a good fit?" style="margin:0;font-size:clamp(28px,3.2vw,44px);font-weight:200;line-height:1.2;letter-spacing:-0.02em;text-wrap:balance;color:oklch(0.985 0 0)">Suntem potriviți?</h2>
+    <p data-en="I work with couples and organizers who want honest photographs — moments that still feel true years from now, not just a well-lit picture." style="margin:0;max-width:52ch;font-size:16px;font-weight:300;line-height:1.8;color:oklch(0.9 0 0);text-wrap:pretty">Lucrez cu miri și organizatori care vor fotografii oneste — momente care rămân adevărate și peste ani, nu doar o poză bine luminată.</p>
+    <a href="#" onClick="{{ goContact }}" data-en="Start a conversation" style="margin-top:6px;border-bottom:1px solid var(--accent);padding-bottom:5px;font-size:10.5px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.985 0 0)">Hai să vorbim</a>
+  </div>
+</section>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ isWork }}" hint-placeholder-val="{{ false }}">
+
+<div style="position:fixed;inset:0;z-index:-1;overflow:hidden">
+  <sc-for list="{{ workHeroSlides }}" as="s" hint-placeholder-count="3">
+    <div style="position:absolute;inset:0;transition:opacity 1.8s ease;opacity:{{ s.opacity }}">
+      <image-slot id="{{ s.id }}" shape="rect" placeholder="{{ s.hint }}" src="{{ s.src }}"></image-slot>
+    </div>
+  </sc-for>
+  <div style="position:absolute;inset:0;background:linear-gradient(oklch(0.145 0 0 / 0.35), oklch(0.145 0 0 / 0.6));pointer-events:none"></div>
+</div>
+<div style="height:100vh;position:relative">
+  <div style="position:absolute;left:24px;bottom:40px;right:24px;pointer-events:none">
+    <span style="font-family:'Dancing Script',cursive;font-size:clamp(48px,7.5vw,120px);font-weight:700;line-height:1;color:oklch(0.985 0 0)">Portofoliu</span>
+  </div>
+</div>
+
+<div style="position:relative;z-index:1;background:var(--bg)">
+<section style="padding:{{ workSecPad }};animation:fadeUp .6s ease both">
+  <div class="work-grid" style="display:grid;grid-template-columns:{{ workGridCols }};gap:40px 28px">
+    <sc-for list="{{ galleries }}" as="g" hint-placeholder-count="6">
+      <a href="#" onClick="{{ g.open }}" style="display:flex;flex-direction:column;gap:14px">
+        <div class="work-card-img" style="position:relative;height:{{ workCardH }};min-height:{{ workCardMinH }};overflow:hidden">
+          <image-slot id="{{ g.id }}" shape="rect" placeholder="{{ g.title }}" src="{{ g.src }}"></image-slot>
+          <div style="position:absolute;left:20px;bottom:20px;pointer-events:none">
+            <span style="font-size:10px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.985 0 0)">{{ g.meta }}</span>
+          </div>
+        </div>
+        <span style="font-size:20px;font-weight:300;text-align:center">{{ g.title }}</span>
+      </a>
+    </sc-for>
+  </div>
+  <div style="text-align:center;margin-top:64px">
+    <button style="background:none;border:1px solid var(--border3);border-radius:999px;padding:14px 34px;font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;color:var(--fg);cursor:pointer">Încarcă mai multe</button>
+  </div>
+</section>
+</div>
+
+<section style="padding:{{ workQuotePad }};text-align:right;min-height:100vh;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end">
+  <blockquote style="margin:0;max-width:820px;font-size:clamp(20px,2.4vw,30px);font-weight:200;line-height:1.55;letter-spacing:-0.01em;text-wrap:pretty;color:oklch(0.985 0 0)">„Fotografiile lui Alexandru sunt povestea nunții noastre, nu doar niște poze. Ne-am regăsit exact cum am simțit ziua aceea.”</blockquote>
+  <p style="margin:24px 0 0;font-size:10.5px;font-weight:500;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.9 0 0)">Ioana & Vlad</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ isPricingPhoto }}" hint-placeholder-val="{{ false }}">
+
+<div style="position:fixed;inset:0;z-index:-1;overflow:hidden">
+  <sc-for list="{{ pricingHeroSlides }}" as="s" hint-placeholder-count="3">
+    <div style="position:absolute;inset:0;transition:opacity 1.8s ease;opacity:{{ s.opacity }}">
+      <image-slot id="{{ s.id }}" shape="rect" placeholder="{{ s.hint }}" src="{{ s.src }}"></image-slot>
+    </div>
+  </sc-for>
+  <div style="position:absolute;inset:0;background:linear-gradient(oklch(0.145 0 0 / 0.35), oklch(0.145 0 0 / 0.6));pointer-events:none"></div>
+</div>
+<div style="height:100vh;position:relative">
+  <div style="position:absolute;left:24px;bottom:40px;right:24px;pointer-events:none">
+    <span style="font-family:'Dancing Script',cursive;font-size:clamp(48px,7.5vw,120px);font-weight:700;line-height:1;color:oklch(0.985 0 0)">Foto</span>
+  </div>
+</div>
+
+<div style="position:relative;z-index:1;background:var(--bg)">
+<section style="padding:80px 40px 120px;animation:fadeUp .6s ease both">
+  <div style="max-width:1200px;margin:0 auto">
+    <p style="margin:0;max-width:52ch;font-size:16px;font-weight:300;line-height:1.8;color:var(--muted);text-wrap:pretty">Pachete foto pentru 2026. Fiecare eveniment e diferit — scrie-mi și facem un pachet potrivit lui.</p>
+    <div style="margin-top:64px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--border)">
+        <div style="background:var(--bg);padding:48px 36px;display:flex;flex-direction:column;gap:22px">
+          <span style="font-size:17px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted)">Pachetul Foto Premium</span>
+          <p style="margin:0;font-size:13px;font-weight:300;line-height:1.6;color:var(--muted)">Pachetul este destinat mirilor care au evenimente mici dar care nu vor sa faca rabat la caliatea amintirilor lor.</p>
+          <div style="height:1px;background:var(--border)"></div>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14px;font-weight:300;line-height:1.6;color:var(--fg)">
+            <li>Un fotograf</li>
+            <li>Fotografii nelimitat - minim 1000</li>
+            <li>Toate fotografiile editate</li>
+            <li>Galerie on-line</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg2);padding:48px 36px;display:flex;flex-direction:column;gap:22px;outline:1px solid var(--accent);outline-offset:-1px">
+          <span style="font-size:17px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent)">Pachetul Foto Top</span>
+          <p style="margin:0;font-size:13px;font-weight:300;line-height:1.6;color:var(--muted2)">Cel mai vândut pachet foto. Pachetul este destinat mirilor care au un eveniment complex si nu vor sa piarda nici un moment din ziua nuntii lor.</p>
+          <div style="height:1px;background:var(--border2)"></div>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14px;font-weight:300;line-height:1.6;color:var(--fg)">
+            <li>Un fotograf</li>
+            <li>Fotografii nelimitat - minim 1500</li>
+            <li>Toate fotografiile editate</li>
+            <li>Galerie on-line</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg);padding:48px 36px;display:flex;flex-direction:column;gap:22px">
+          <span style="font-size:17px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted)">Pachetul Foto Exclusiv</span>
+          <p style="margin:0;font-size:13px;font-weight:300;line-height:1.6;color:var(--muted)">Pachetul foto complet. Se adresează mirilor care vor servicii cu opțiuni complete incluse.</p>
+          <div style="height:1px;background:var(--border)"></div>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14px;font-weight:300;line-height:1.6;color:var(--fg)">
+            <li>Doi fotografi</li>
+            <li>Fotografii nelimitat - minim 1500</li>
+            <li>Toate fotografiile editate</li>
+            <li>Galerie on-line</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+<div style="margin-top:80px">
+      <h2 style="margin:0 0 24px;font-size:20px;font-weight:400;letter-spacing:0.04em">Cum lucrăm</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--border)">
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">01</span>
+          <span style="font-size:16px;font-weight:400">Contact</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Îmi scrii data și tipul evenimentului. Verific disponibilitatea și îți răspund în cel mult două zile.</p>
+        </div>
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">02</span>
+          <span style="font-size:16px;font-weight:400">Pachetul potrivit</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Stabilim împreună pachetul care se potrivește evenimentului tău, iar un avans de 25% reține data.</p>
+        </div>
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">03</span>
+          <span style="font-size:16px;font-weight:400">Ziua evenimentului</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Sunt prezent discret, fără a rearanja sala sau a întrerupe momentele importante.</p>
+        </div>
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">04</span>
+          <span style="font-size:16px;font-weight:400">Livrare</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Primești o galerie online cu toate fotografiile editate, în termenul stabilit pentru pachetul ales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPricingVideo }}" hint-placeholder-val="{{ false }}">
+
+<div style="position:fixed;inset:0;z-index:-1;overflow:hidden">
+  <sc-for list="{{ journalHeroSlides }}" as="s" hint-placeholder-count="3">
+    <div style="position:absolute;inset:0;transition:opacity 1.8s ease;opacity:{{ s.opacity }}">
+      <image-slot id="{{ s.id }}" shape="rect" placeholder="{{ s.hint }}" src="{{ s.src }}"></image-slot>
+    </div>
+  </sc-for>
+  <div style="position:absolute;inset:0;background:linear-gradient(oklch(0.145 0 0 / 0.35), oklch(0.145 0 0 / 0.6));pointer-events:none"></div>
+</div>
+<div style="height:100vh;position:relative">
+  <div style="position:absolute;left:24px;bottom:40px;right:24px;pointer-events:none">
+    <span style="font-family:'Dancing Script',cursive;font-size:clamp(48px,7.5vw,120px);font-weight:700;line-height:1;color:oklch(0.985 0 0)">Foto Video</span>
+  </div>
+</div>
+
+<div style="position:relative;z-index:1;background:var(--bg)">
+<section style="padding:80px 40px 120px;animation:fadeUp .6s ease both">
+  <div style="max-width:1200px;margin:0 auto">
+    <p style="margin:0;max-width:52ch;font-size:16px;font-weight:300;line-height:1.8;color:var(--muted);text-wrap:pretty">Pachete foto video pentru 2026. Acoperire completă, cu echipă dedicată pentru imagine și film.</p>
+    <div style="margin-top:64px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--border)">
+        <div style="background:var(--bg);padding:48px 36px;display:flex;flex-direction:column;gap:22px">
+          <span style="font-size:17px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted)">Pachetul Foto Video Premium</span>
+          <p style="margin:0;font-size:13px;font-weight:300;line-height:1.6;color:var(--muted)">Pachetul este destinat mirilor care au evenimente mici dar care nu vor sa faca rabat la caliatea amintirilor lor.</p>
+          <div style="height:1px;background:var(--border)"></div>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14px;font-weight:300;line-height:1.6;color:var(--fg)">
+            <li>Un fotograf</li>
+            <li>Un videograf</li>
+            <li>Fotografii nelimitat - minim 1000</li>
+            <li>Toate fotografiile editate</li>
+            <li>Galerie on-line</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg2);padding:48px 36px;display:flex;flex-direction:column;gap:22px;outline:1px solid var(--accent);outline-offset:-1px">
+          <span style="font-size:17px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent)">Pachetul Foto Video Top</span>
+          <p style="margin:0;font-size:13px;font-weight:300;line-height:1.6;color:var(--muted2)">Cel mai vândut pachet foto video. Pachetul este destinat mirilor care au un eveniment complex si nu vor sa piarda nici un moment din ziua nuntii lor.</p>
+          <div style="height:1px;background:var(--border2)"></div>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14px;font-weight:300;line-height:1.6;color:var(--fg)">
+            <li>Un fotograf</li>
+            <li>Un videograf</li>
+            <li>Un asistent foto/video</li>
+            <li>Fotografii nelimitat - minim 1500</li>
+            <li>Toate fotografiile editate</li>
+            <li>Galerie on-line</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg);padding:48px 36px;display:flex;flex-direction:column;gap:22px">
+          <span style="font-size:17px;font-weight:500;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted)">Pachetul Foto Video Exclusiv</span>
+          <p style="margin:0;font-size:13px;font-weight:300;line-height:1.6;color:var(--muted)">Pachetul foto video complet. Se adresează mirilor care vor servicii cu opțiuni complete incluse.</p>
+          <div style="height:1px;background:var(--border)"></div>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14px;font-weight:300;line-height:1.6;color:var(--fg)">
+            <li>Fotograf principal</li>
+            <li>Fotograf secund</li>
+            <li>Doi videografi</li>
+            <li>Fotografii nelimitat - minim 1500</li>
+            <li>Toate fotografiile editate</li>
+            <li>Galerie on-line</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+<div style="margin-top:80px">
+      <h2 style="margin:0 0 24px;font-size:20px;font-weight:400;letter-spacing:0.04em">Cum lucrăm</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--border)">
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">01</span>
+          <span style="font-size:16px;font-weight:400">Contact</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Îmi scrii data și tipul evenimentului. Verific disponibilitatea și îți răspund în cel mult două zile.</p>
+        </div>
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">02</span>
+          <span style="font-size:16px;font-weight:400">Pachetul potrivit</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Stabilim împreună pachetul care se potrivește evenimentului tău, iar un avans de 25% reține data.</p>
+        </div>
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">03</span>
+          <span style="font-size:16px;font-weight:400">Ziua evenimentului</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Sunt prezent discret, fără a rearanja sala sau a întrerupe momentele importante.</p>
+        </div>
+        <div style="background:var(--bg);padding:36px 30px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:400;color:var(--muted)">04</span>
+          <span style="font-size:16px;font-weight:400">Livrare</span>
+          <p style="margin:0;font-size:13.5px;font-weight:300;line-height:1.7;color:var(--muted)">Primești o galerie online cu toate fotografiile editate, în termenul stabilit pentru pachetul ales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isJournal }}" hint-placeholder-val="{{ false }}">
+
+<div style="position:fixed;inset:0;z-index:-1;overflow:hidden">
+  <sc-for list="{{ journalHeroSlides }}" as="s" hint-placeholder-count="3">
+    <div style="position:absolute;inset:0;transition:opacity 1.8s ease;opacity:{{ s.opacity }}">
+      <image-slot id="{{ s.id }}" shape="rect" placeholder="{{ s.hint }}" src="{{ s.src }}"></image-slot>
+    </div>
+  </sc-for>
+  <div style="position:absolute;inset:0;background:linear-gradient(oklch(0.145 0 0 / 0.35), oklch(0.145 0 0 / 0.6));pointer-events:none"></div>
+</div>
+<div style="height:100vh;position:relative">
+  <div style="position:absolute;left:24px;bottom:40px;right:24px;pointer-events:none">
+    <span style="font-family:'Dancing Script',cursive;font-size:clamp(48px,7.5vw,120px);font-weight:700;line-height:1;color:oklch(0.985 0 0)">Jurnal</span>
+  </div>
+</div>
+
+<div style="position:relative;z-index:1;background:var(--bg)">
+<section style="padding:80px 40px 120px;animation:fadeUp .6s ease both">
+  <div style="max-width:1100px;margin:0 auto">
+    <div style="display:flex;flex-direction:column;border-top:1px solid var(--border)">
+      <sc-for list="{{ posts }}" as="p" hint-placeholder-count="6">
+        <a href="#" onClick="{{ p.open }}" style="display:grid;grid-template-columns:{{ journalRowCols }};gap:{{ journalRowGap }};align-items:center;padding:36px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)">{{ p.date }}</span>
+          <span style="display:flex;flex-direction:column;gap:10px;min-width:0">
+            <span style="font-size:clamp(20px,2vw,28px);font-weight:200;letter-spacing:-0.01em;text-wrap:pretty">{{ p.title }}</span>
+            <span style="font-size:14px;font-weight:300;line-height:1.7;color:var(--muted);text-wrap:pretty">{{ p.excerpt }}</span>
+          </span>
+          <div style="height:110px"><image-slot id="{{ p.id }}" shape="rect" placeholder="{{ p.title }}" src="{{ p.src }}"></image-slot></div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isArticle }}" hint-placeholder-val="{{ false }}">
+
+<div style="position:relative;height:64vh;min-height:380px;overflow:hidden">
+  <image-slot id="article-hero" shape="rect" placeholder="{{ article.title }}" src="{{ article.src }}"></image-slot>
+  <div style="position:absolute;inset:0;background:linear-gradient(oklch(0.145 0 0 / 0.3), oklch(0.145 0 0 / 0.7));pointer-events:none"></div>
+  <div style="position:absolute;left:24px;right:24px;bottom:44px;max-width:1000px;margin:0 auto;pointer-events:none">
+    <span style="display:block;font-size:10.5px;font-weight:500;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.9 0 0)">{{ article.category }}</span>
+    <h1 style="margin:16px 0 0;font-size:clamp(28px,4vw,56px);font-weight:200;line-height:1.15;letter-spacing:-0.02em;text-wrap:balance;color:oklch(0.985 0 0)">{{ article.title }}</h1>
+    <span style="display:block;margin-top:16px;font-size:10.5px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.85 0 0)">{{ article.date }}</span>
+  </div>
+</div>
+
+<div style="background:var(--bg)">
+<article style="max-width:760px;margin:0 auto;padding:{{ articlePad }}">
+  <p style="margin:0 0 32px;font-size:20px;font-weight:300;line-height:1.6;letter-spacing:-0.01em;text-wrap:pretty">{{ article.excerpt }}</p>
+  <sc-for list="{{ article.body }}" as="para" hint-placeholder-count="4">
+    <p style="margin:0 0 26px;font-size:17px;font-weight:300;line-height:1.85;color:var(--muted2);text-wrap:pretty">{{ para.text }}</p>
+  </sc-for>
+  <div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:56px;padding-top:32px;border-top:1px solid var(--border)">
+    <a href="#" onClick="{{ backToJournal }}" style="border-bottom:1px solid var(--accent);padding-bottom:5px;font-size:10.5px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase">Înapoi la jurnal</a>
+    <a href="#" onClick="{{ goContact }}" style="border-bottom:1px solid var(--border3);padding-bottom:5px;font-size:10.5px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase;color:var(--muted)">Verifică disponibilitatea</a>
+  </div>
+</article>
+</div>
+</sc-if>
+
+<sc-if value="{{ isContact }}" hint-placeholder-val="{{ false }}">
+<section style="padding:{{ contactPad }};min-height:100vh;display:flex;align-items:center;box-sizing:border-box;animation:fadeUp .6s ease both">
+  <div style="display:grid;grid-template-columns:{{ contactCols }};gap:{{ contactGap }};max-width:1200px;margin:0 auto;width:100%">
+    <div style="display:flex;flex-direction:column;gap:32px">
+      <h1 data-en="Let's talk about your event" style="margin:0;font-size:clamp(30px,3.6vw,52px);font-weight:200;line-height:1.15;letter-spacing:-0.02em;text-wrap:balance">Hai să vorbim despre evenimentul tău</h1>
+      <p data-en="Tell me the date and what the event is. I answer within two days." style="margin:0;max-width:40ch;font-size:16px;font-weight:300;line-height:1.8;color:var(--muted)">Spune-mi data și despre ce eveniment e vorba. Răspund în cel mult două zile.</p>
+      <div style="display:flex;flex-direction:column;gap:18px;margin-top:8px">
+        <a href="mailto:contact@alexandruciobanu.ro" style="font-size:18px;font-weight:300;border-bottom:1px solid var(--border4);padding-bottom:8px;align-self:flex-start">contact@alexandruciobanu.ro</a>
+        <a href="tel:+40700000000" style="font-size:18px;font-weight:300;border-bottom:1px solid var(--border4);padding-bottom:8px;align-self:flex-start">+40 700 000 000</a>
+        <span data-en="Tămășeni, Neamț county" style="font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)">Tămășeni, județul Neamț</span>
+      </div>
+    </div>
+    <form onSubmit="{{ submit }}" style="display:flex;flex-direction:column;gap:24px">
+      <label style="display:flex;flex-direction:column;gap:9px">
+        <span data-en="Names" style="font-size:10px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase;color:var(--muted)">Nume</span>
+        <input type="text" style="background:none;border:0;border-bottom:1px solid var(--border4);padding:10px 0;color:var(--fg);font-size:16px;font-weight:300;outline:none">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:9px">
+        <span style="font-size:10px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase;color:var(--muted)">Email</span>
+        <input type="email" style="background:none;border:0;border-bottom:1px solid var(--border4);padding:10px 0;color:var(--fg);font-size:16px;font-weight:300;outline:none">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:9px">
+        <span data-en="Event date" style="font-size:10px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase;color:var(--muted)">Data evenimentului</span>
+        <input type="date" style="background:none;border:0;border-bottom:1px solid var(--border4);padding:10px 0;color:var(--fg);font-size:16px;font-weight:300;outline:none;color-scheme:dark">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:9px">
+        <span data-en="Where, and anything else" style="font-size:10px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase;color:var(--muted)">Unde, și orice altceva</span>
+        <textarea rows="4" style="background:none;border:0;border-bottom:1px solid var(--border4);padding:10px 0;color:var(--fg);font-size:16px;font-weight:300;outline:none;resize:vertical"></textarea>
+      </label>
+      <button type="submit" data-en="Send the message" style="align-self:flex-start;margin-top:8px;background:var(--accent);border:0;border-radius:999px;padding:15px 30px;color:var(--bg);font-size:10.5px;font-weight:500;letter-spacing:0.26em;text-transform:uppercase">Trimite mesajul</button>
+      <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+        <span data-en="Thank you — I'll reply shortly." style="font-size:13px;color:var(--accent)">Mulțumesc — răspund în scurt timp.</span>
+      </sc-if>
+    </form>
+  </div>
+</section>
+</sc-if>
+
+<footer style="padding:80px 40px 0;border-top:1px solid var(--border);background:var(--bg2)">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:48px;padding-bottom:56px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:15px;font-weight:400;letter-spacing:0.22em;text-transform:uppercase;white-space:nowrap">Alexandru Ciobanu</span>
+      <p data-en="Event photography, based in Tămășeni, Neamț — available anywhere the moment happens." style="margin:0;max-width:26ch;font-size:13px;font-weight:300;line-height:1.7;color:var(--muted)">Fotografie de eveniment, cu bază în Tămășeni, Neamț — disponibil oriunde se întâmplă momentul.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <span data-en="Navigate" style="font-size:10px;font-weight:500;letter-spacing:0.28em;text-transform:uppercase;color:var(--muted)">Navigare</span>
+      <a href="#" data-en="Portfolio" onClick="{{ goWork }}" style="font-size:13px;font-weight:300">Portofoliu</a>
+      <a href="#" data-en="About" onClick="{{ goAbout }}" style="font-size:13px;font-weight:300">Despre</a>
+      <a href="#" data-en="Photo" onClick="{{ goPricingPhoto }}" style="font-size:13px;font-weight:300">Foto</a>
+      <a href="#" data-en="Photo Video" onClick="{{ goPricingVideo }}" style="font-size:13px;font-weight:300">Foto Video</a>
+      <a href="#" data-en="Journal" onClick="{{ goJournal }}" style="font-size:13px;font-weight:300">Jurnal</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <span data-en="Contact" style="font-size:10px;font-weight:500;letter-spacing:0.28em;text-transform:uppercase;color:var(--muted)">Contact</span>
+      <a href="mailto:contact@alexandruciobanu.ro" style="font-size:13px;font-weight:300">contact@alexandruciobanu.ro</a>
+      <a href="tel:+40700000000" style="font-size:13px;font-weight:300">+40 700 000 000</a>
+      <span data-en="Tămășeni, Neamț county" style="font-size:13px;font-weight:300;color:var(--muted)">Tămășeni, județul Neamț</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <span data-en="Follow" style="font-size:10px;font-weight:500;letter-spacing:0.28em;text-transform:uppercase;color:var(--muted)">Urmărește</span>
+      <a href="#" style="font-size:13px;font-weight:300">Instagram</a>
+      <a href="#" style="font-size:13px;font-weight:300">Facebook</a>
+      <a href="#" style="font-size:13px;font-weight:300">Pinterest</a>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:24px 0;border-top:1px solid var(--border)">
+    <span style="font-size:10.5px;letter-spacing:0.24em;text-transform:uppercase;color:var(--muted)">© 2026 Alexandru Ciobanu</span>
+    <div style="display:flex;align-items:center;gap:24px">
+      <a href="#" onClick="{{ goContact }}" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap">Contact</a>
+      <a href="Admin Panel.dc.html" style="font-size:10.5px;font-weight:500;letter-spacing:0.24em;text-transform:uppercase;white-space:nowrap;color:var(--muted)">Admin</a>
+    </div>
+  </div>
+</footer>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;heroVariant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;slideshow&quot;,&quot;split&quot;,&quot;framed&quot;],&quot;default&quot;:&quot;slideshow&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Home&quot;}}">
+class Component extends DCLogic {
+  state = { page: 'home', slide: 0, lang: 'ro', filter: 0, sent: false, theme: 'dark', worksColCount: 4, worksRowH: 200, worksPadX: 40, isMobile: false, menuOpen: false, testiSlide: 0, article: 0 };
+
+  articles = [
+    {
+      date: '9 Aprilie 2025', category: 'Fotograf nuntă Roman',
+      title: 'Top locații pentru ședințe foto în Roman și împrejurimi',
+      excerpt: 'Roman și împrejurimile sale oferă o varietate de locații ideale pentru realizarea unor ședințe foto memorabile.',
+      body: [
+        'Alegerea locației este una dintre primele decizii care schimbă complet felul în care arată o ședință foto. Roman și zona din jur au un avantaj rar: pe o rază de câțiva kilometri găsești deopotrivă arhitectură veche, maluri de râu, păduri dese și câmpuri deschise.',
+        'Centrul vechi funcționează bine dimineața devreme, când străzile sunt goale și lumina cade lateral pe fațade. Pentru cadre mai intime, malul Moldovei oferă vegetație și apă în aceeași ramă, iar la apus lumina se răsfrânge frumos.',
+        'Pădurile din împrejurimi sunt alegerea potrivită pentru cuplurile care vor ceva liniștit și puțin izolat. Vara lumina se filtrează prin frunziș și creează un contrast blând, care se potrivește foarte bine cu fotografia documentară.',
+        'Recomandarea mea practică: alegeți două locații apropiate, nu cinci împrăștiate. Timpul petrecut în mașină se scade direct din timpul de fotografiat, iar cele mai bune cadre vin după primele douăzeci de minute, când oamenii se relaxează.'
+      ]
+    },
+    {
+      date: '9 Aprilie 2025', category: 'Fotografie de botez',
+      title: 'Ghid complet pentru organizarea botezului în Bacău',
+      excerpt: 'De la pregătiri la fotografii memorabile — ce trebuie să știi când organizezi un botez.',
+      body: [
+        'Botezul are un ritm diferit de nuntă: totul se întâmplă mai repede, iar momentele importante durează câteva secunde. De aceea planificarea contează mai mult decât pare la prima vedere.',
+        'Începeți cu biserica. Verificați ora exactă a slujbei și dacă preotul permite fotografierea în timpul ritualului. Unele biserici au restricții clare, iar asta schimbă complet felul în care se acoperă evenimentul.',
+        'Pregătirile de acasă merită timp. Sunt momentele cele mai calde ale zilei, cu familia strânsă, și de obicei cele mai puțin fotografiate. Douăzeci de minute în plus acolo fac diferența în albumul final.',
+        'La restaurant, cereți să fiți așezați aproape de o sursă de lumină naturală dacă evenimentul e în timpul zilei. Sălile întunecate cu lumini colorate sunt cea mai frecventă problemă tehnică a unui botez.'
+      ]
+    },
+    {
+      date: '9 Aprilie 2025', category: 'Cununie civilă',
+      title: 'Fotograf cununie civilă Bacău: amintiri de neuitat pentru ziua ta specială',
+      excerpt: 'Cununia civilă este un moment unic și emoționant în viața unui cuplu. Este ziua în care vă angajați oficial.',
+      body: [
+        'Cununia civilă este adesea tratată ca formalitate, dar rămâne una dintre cele mai emoționante zile din viața unui cuplu. Este scurtă, concentrată și, tocmai de aceea, ușor de ratat fotografic.',
+        'Ceremonia propriu-zisă durează de obicei sub zece minute. În acel interval se întâmplă semnarea, schimbul de verighete și primele felicitări. Un fotograf care cunoaște desfășurarea știe unde să stea încă de la început.',
+        'După ceremonie urmează partea relaxată: ieșirea, îmbrățișările, poza de grup cu familia. Merită alocate treizeci de minute pentru o scurtă ședință foto în apropiere, cât timp emoția e încă proaspătă.',
+        'Dacă cununia civilă are loc într-o zi separată de nuntă, o puteți trata ca pe un eveniment de sine stătător, cu propriile fotografii și propriul album.'
+      ]
+    },
+    {
+      date: '9 Aprilie 2025', category: 'Sfaturi',
+      title: 'Ce stil de fotografie de nuntă ți se potrivește',
+      excerpt: 'Fiecare cuplu este diferit, la fel și felul în care își imaginează ziua nunții.',
+      body: [
+        'Alegerea stilului de fotografie care vi se potrivește este mai importantă decât alegerea echipamentului sau a numărului de fotografii livrate. Stilul decide cum va arăta ziua voastră peste zece ani.',
+        'Fotografia documentară înseamnă intervenție minimă. Fotograful observă și fotografiază ce se întâmplă, fără să regizeze. Rezultatul e sincer și emoțional, dar mai puțin controlat.',
+        'Fotografia editorială împrumută din modă: cadre construite, atenție la pozare și la lumină. Fotografiile arată impecabil, însă cer timp și disponibilitatea cuplului de a colabora.',
+        'Cele mai multe nunți se fotografiază bine cu un amestec al celor două: documentar în timpul zilei, editorial în ședința de cuplu. Discutați asta cu fotograful înainte de a semna, nu în ziua nunții.'
+      ]
+    },
+    {
+      date: '9 Aprilie 2025', category: 'Sfaturi',
+      title: 'Cum alegi fotograful perfect pentru nunta ta în Bacău',
+      excerpt: 'Câteva criterii practice care contează mai mult decât prețul sau numărul de fotografii promise.',
+      body: [
+        'Primul criteriu nu este prețul, ci consistența. Cereți să vedeți o nuntă întreagă, nu o selecție de cele mai bune zece cadre din cinci evenimente diferite. Un portofoliu bun arată la fel de bine de la primul cadru la ultimul.',
+        'Al doilea criteriu este disponibilitatea la comunicare. Un fotograf care răspunde clar și repede înainte de contract va face la fel și în ziua nunții, când planificarea se schimbă din mers.',
+        'Al treilea criteriu este potrivirea umană. Petreceți cu fotograful mai mult timp decât cu oricine altcineva în ziua nunții. Dacă vă simțiți incomod la prima întâlnire, se va vedea în fotografii.',
+        'În final, citiți contractul. Termenul de livrare, numărul minim de fotografii și ce se întâmplă în caz de forță majoră sunt lucruri care trebuie scrise, nu promise verbal.'
+      ]
+    },
+    {
+      date: '22 Mai 2024', category: 'Organizare',
+      title: 'Importanța orelor în pregătirile de nuntă',
+      excerpt: 'Un aspect adesea subestimat, dar esențial pentru ca ziua nunții să decurgă fără grabă.',
+      body: [
+        'Ziua nunții este un eveniment unic, plin de emoție și momente memorabile, dar pentru ca totul să decurgă perfect, organizarea trebuie să fie impecabilă. Programul orar este partea care se strică cel mai des.',
+        'Regula pe care o repet fiecărui cuplu: adăugați treizeci de minute tampon după machiaj și coafură. Este întârzierea cea mai frecventă și singura care se propagă în tot restul zilei.',
+        'Ședința foto de cuplu are nevoie de o oră, nu de douăzeci de minute între biserică și restaurant. Dacă lumina apusului cade în mijlocul cinei, merită să ieșiți zece minute din sală pentru câteva cadre.',
+        'Ultimul sfat: stabiliți orele împreună cu fotograful, nu separat. El știe cât durează fiecare etapă și unde se pierde timpul, pentru că a văzut același tipar la sute de evenimente.'
+      ]
+    }
+  ];
+
+  photoPool = [
+    '454286645_1039405747906597_3517901511346-mtk638au-j1t5.jpg',
+    '454286645_1039405747906597_3517901511346-mtk63et4-26bo.jpg',
+    '454286645_1039405747906597_3517901511346-mtk6410z-x63k.jpg',
+    '454286645_1039405747906597_3517901511346-mtk645eg-amlf.jpg',
+    '454286645_1039405747906597_3517901511346-mtk64eni-uh71.jpg',
+    '454286645_1039405747906597_3517901511346-mtk64qjo-4xts.jpg',
+    '459093670_1065863295260842_8403079896275-mtk63ay1-plgj.jpg',
+    '459093670_1065863295260842_8403079896275-mtk642so-ry0z.jpg',
+    '459093670_1065863295260842_8403079896275-mtk64cjd-4wdn.jpg',
+    '459093670_1065863295260842_8403079896275-mtk64odm-hv6u.jpg',
+    '459093670_1065863295260842_8403079896275-mtk64ste-7xvp.jpg'
+  ];
+  img(i) { return this.photoPool[i % this.photoPool.length]; }
+
+  testimonials = [
+    { text: 'Cei mai buni din toate punctele de vedere!!! Recomand cu mare drag! Felicitări pentru profesionalism, calitate, seriozitate, implicare și răbdare! Vă mulțumim pentru tot!', author: 'Georgiana Tăbârcea' },
+    { text: 'Am făcut cea mai bună alegere când am decis să colaborăm cu această echipă minunată! Sunt adevărați profesioniști, creativi, răbdători iar calitatea pozelor și a videoclipurilor este uimitoare! Vă mulțumim mult pentru amintirile frumoase!', author: 'Ana Maria Candet' },
+    { text: 'Suntem extrem de recunoscători echipei de fotografi pentru că au reușit să surprindă fiecare moment special al nunții noastre într-un mod atât de frumos și natural. Profesionalismul, răbdarea și atenția la detalii s-au văzut în fiecare cadru. Fotografiile sunt absolut superbe, pline de emoție.', author: 'Cătălina Miruna' }
+  ];
+
+  componentDidMount() {
+    try {
+      const raw = localStorage.getItem('ac_journal_articles');
+      if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed) && parsed.length) { this.articles = parsed; this.forceUpdate(); } }
+    } catch (e) {}
+    this.timer = setInterval(() => this.setState(s => ({ slide: (s.slide + 1) % 3 })), 5200);
+    this.testiTimer = setInterval(() => this.setState(s => ({ testiSlide: (s.testiSlide + 1) % this.testimonials.length })), 15000);
+    this.applyLang();
+    this.applyTheme();
+    this.mqDesktop = window.matchMedia('(min-width:1024px)');
+    this.mqTablet = window.matchMedia('(min-width:640px)');
+    this.mqMobile = window.matchMedia('(max-width:999px)');
+    this.onMq = () => this.setState({
+      worksColCount: this.mqDesktop.matches ? 4 : 3,
+      worksRowH: this.mqDesktop.matches ? 320 : (this.mqTablet.matches ? 160 : 130),
+      worksPadX: this.mqTablet.matches ? 40 : 0
+    });
+    this.onMqMobile = () => this.setState(s => ({ isMobile: this.mqMobile.matches, menuOpen: this.mqMobile.matches ? s.menuOpen : false }));
+    this.onMq();
+    this.onMqMobile();
+    this.mqDesktop.addEventListener('change', this.onMq);
+    this.mqTablet.addEventListener('change', this.onMq);
+    this.mqMobile.addEventListener('change', this.onMqMobile);
+  }
+
+  applyTheme() {
+    document.documentElement.setAttribute('data-theme', this.state.theme);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this.timer);
+    clearInterval(this.testiTimer);
+    if (this.mqDesktop) this.mqDesktop.removeEventListener('change', this.onMq);
+    if (this.mqTablet) this.mqTablet.removeEventListener('change', this.onMq);
+    if (this.mqMobile) this.mqMobile.removeEventListener('change', this.onMqMobile);
+  }
+
+  componentDidUpdate(prev) {
+    if (prev.state && prev.state.page !== this.state.page) window.scrollTo(0, 0);
+    this.applyLang();
+    this.applyTheme();
+  }
+
+  // Copy lives as literal Romanian text in the template; the English variant
+  // rides along in data-en and is swapped in place, so both stay editable.
+  applyLang() {
+    const en = this.state.lang === 'en';
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (!el.dataset.ro) {
+        el.dataset.ro = el.tagName === 'UL'
+          ? [...el.children].map(li => li.textContent).join(' · ')
+          : el.textContent;
+      }
+      const txt = en ? el.dataset.en : el.dataset.ro;
+      if (el.tagName === 'UL') {
+        const parts = txt.split(' · ');
+        el.innerHTML = parts.map(p => '<li>' + p + '</li>').join('');
+      } else if (el.children.length === 0) {
+        el.textContent = txt;
+      } else if (el.dataset.ro !== txt || en) {
+        el.innerHTML = txt.replace(/\n/g, '<br>');
+      }
+    });
+  }
+
+  go(page) { return e => { if (e) e.preventDefault(); this.setState({ page, menuOpen: false }); }; }
+
+  renderVals() {
+    const { page, slide, lang, filter, sent, theme, worksColCount, worksRowH, isMobile, menuOpen } = this.state;
+    const worksPadX = this.state.worksPadX + 'px';
+    const v = this.props.heroVariant || 'slideshow';
+    const filterLabels = lang === 'en'
+      ? ['All', 'Weddings', 'Corporate', 'Portraits']
+      : ['Toate', 'Nunți', 'Corporate', 'Portrete'];
+    const g = (id, title, meta, h, i) => ({ id, title, meta, h, open: e => e.preventDefault(), src: this.img(i) });
+    return {
+      worksPadX,
+      isHome: page === 'home', isAbout: page === 'about', isWork: page === 'work',
+      isPricingPhoto: page === 'pricing-photo', isPricingVideo: page === 'pricing-video',
+      isJournal: page === 'journal', isContact: page === 'contact',
+      heroA: v === 'slideshow', heroB: v === 'split', heroC: v === 'framed',
+      goHome: this.go('home'), goAbout: this.go('about'), goWork: this.go('work'),
+      goPricingPhoto: this.go('pricing-photo'), goPricingVideo: this.go('pricing-video'),
+      goJournal: this.go('journal'), goContact: this.go('contact'),
+      langLabel: lang === 'ro' ? 'RO' : 'EN',
+      toggleLang: () => this.setState(s => ({ lang: s.lang === 'ro' ? 'en' : 'ro' })),
+      toggleTheme: () => this.setState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      testiSlides: this.testimonials.map((t, i) => ({ key: i, opacity: this.state.testiSlide === i ? 1 : 0, text: t.text, author: t.author })),
+      journalRowCols: isMobile ? '1fr' : '150px 1fr 220px',
+      journalRowGap: isMobile ? '14px' : '32px',
+      aboutBioCols: isMobile ? '1fr' : '220px 1fr',
+      contactPad: isMobile ? '120px 24px 80px' : '150px 40px 120px',
+      articlePad: isMobile ? '64px 24px 96px' : '96px 40px 140px',
+      contactCols: isMobile ? '1fr' : 'repeat(auto-fit,minmax(320px,1fr))',
+      contactGap: isMobile ? '48px' : '80px',
+      aboutSecPad: isMobile ? '0 24px 80px' : '0 40px 130px',
+      aboutBandPad: isMobile ? '80px 24px' : '130px 40px',
+      aboutBioPad: isMobile ? '56px 24px 80px' : '80px 40px 130px',
+      workGridCols: isMobile ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fill,minmax(300px,1fr))',
+      workCardH: isMobile ? '32vh' : '64vh',
+      workCardMinH: isMobile ? '160px' : '380px',
+      workSecPad: isMobile ? '56px 24px 80px' : '80px 40px 120px',
+      workQuotePad: isMobile ? '0 24px 24px' : '0 64px 64px',
+      aboutHeroCols: isMobile ? '1fr' : 'minmax(220px,32%) 1fr',
+      aboutPortraitH: isMobile ? '50vh' : '74vh',
+      aboutPortraitH2: isMobile ? '22vh' : '74vh',
+      aboutPortraitMax2: isMobile ? '220px' : '420px',
+      aboutPortraitMin2: isMobile ? '140px' : '200px',
+      navGroupDisplay: isMobile ? 'none' : 'flex',
+      hamburgerDisplay: isMobile ? 'flex' : 'none',
+      menuOverlayDisplay: menuOpen ? 'flex' : 'none',
+      navCols: isMobile ? 'auto' : '1fr auto 1fr',
+      logoAlign: isMobile ? 'flex-start' : 'center',
+      logoJustify: isMobile ? 'start' : 'center',
+      menuIconPos: menuOpen ? 'absolute' : 'static',
+      menuIconTop: menuOpen ? 'rotate(45deg)' : 'none',
+      menuIconBottom: menuOpen ? 'rotate(-45deg)' : 'none',
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      workColumns: (() => {
+        const items = [
+          { id: 'w-1', hint: 'Ceremonie, vedere aeriană' },
+          { id: 'w-2', hint: 'Detaliu floral' },
+          { id: 'w-3', hint: 'Detalii inele' },
+          { id: 'w-4', hint: 'Reședință, fațadă' },
+          { id: 'w-5', hint: 'Amenajare ceremonie, vedere aeriană' },
+          { id: 'w-6', hint: 'Moment intim, mire și mireasă' },
+          { id: 'w-7', hint: 'Cuplu, grădină' },
+          { id: 'w-8', hint: 'Nași, alb-negru' },
+          { id: 'w-9', hint: 'Pregătiri mireasă' },
+          { id: 'w-10', hint: 'Buchet de mireasă' },
+          { id: 'w-11', hint: 'Verighete' },
+          { id: 'w-12', hint: 'Cununie religioasă' },
+          { id: 'w-13', hint: 'Primul dans' },
+          { id: 'w-14', hint: 'Toast, petrecere' },
+          { id: 'w-15', hint: 'Detaliu decor masă' },
+          { id: 'w-16', hint: 'Cuplul, seara' },
+          { id: 'w-17', hint: 'Ieșirea din biserică' },
+          { id: 'w-18', hint: 'Aruncarea buchetului' },
+          { id: 'w-19', hint: 'Torturi de nuntă' },
+          { id: 'w-20', hint: 'Lumânări, decor masă' },
+          { id: 'w-21', hint: 'Nași și miri' },
+          { id: 'w-22', hint: 'Dans, invitați' },
+          { id: 'w-23', hint: 'Detaliu rochie' },
+          { id: 'w-24', hint: 'Artificii, final petrecere' }
+        ];
+        const cols = Array.from({ length: worksColCount }, () => []);
+        items.forEach((it, i) => cols[i % worksColCount].push(it));
+        return cols.map((col, ci) => {
+          const staggered = worksColCount >= 3 && (ci === 0 || ci === 2) && col.length > 1;
+          return {
+            key: ci,
+            items: col.map((it, idx) => {
+              let h = worksRowH;
+              if (staggered && idx === 0) h = worksRowH * 0.875;
+              else if (staggered && idx === col.length - 1) h = worksRowH * 1.125;
+              return { ...it, key: it.id, height: h + 'px', src: this.img(idx * worksColCount + ci) };
+            })
+          };
+        });
+      })(),
+      themeIcon: theme === 'dark'
+        ? React.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 },
+            React.createElement('circle', { cx: 12, cy: 12, r: 4.5 }),
+            React.createElement('g', { strokeLinecap: 'round' },
+              React.createElement('line', { x1: 12, y1: 1.5, x2: 12, y2: 4 }),
+              React.createElement('line', { x1: 12, y1: 20, x2: 12, y2: 22.5 }),
+              React.createElement('line', { x1: 1.5, y1: 12, x2: 4, y2: 12 }),
+              React.createElement('line', { x1: 20, y1: 12, x2: 22.5, y2: 12 }),
+              React.createElement('line', { x1: 4.6, y1: 4.6, x2: 6.3, y2: 6.3 }),
+              React.createElement('line', { x1: 17.7, y1: 17.7, x2: 19.4, y2: 19.4 }),
+              React.createElement('line', { x1: 4.6, y1: 19.4, x2: 6.3, y2: 17.7 }),
+              React.createElement('line', { x1: 17.7, y1: 6.3, x2: 19.4, y2: 4.6 })
+            ))
+        : React.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'currentColor' },
+            React.createElement('path', { d: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z' })),
+      sent,
+      submit: e => { e.preventDefault(); this.setState({ sent: true }); },
+      slides: [0, 1, 2].map(i => ({
+        id: 'hero-' + (i + 1), key: i, opacity: slide === i ? 1 : 0,
+        hint: 'Foto hero ' + (i + 1), src: this.img(i)
+      })),
+      aboutHeroSlides: [0, 1, 2].map(i => ({ id: 'about-hero-' + (i + 1), key: i, opacity: slide === i ? 1 : 0, hint: 'Foto atmosferă ' + (i + 1), src: this.img(i + 3) })),
+      workHeroSlides: [0, 1, 2].map(i => ({ id: 'work-hero-' + (i + 1), key: i, opacity: slide === i ? 1 : 0, hint: 'Foto atmosferă ' + (i + 1), src: this.img(i + 6) })),
+      pricingHeroSlides: [0, 1, 2].map(i => ({ id: 'pricing-hero-' + (i + 1), key: i, opacity: slide === i ? 1 : 0, hint: 'Foto atmosferă ' + (i + 1), src: this.img(i + 9) })),
+      journalHeroSlides: [0, 1, 2].map(i => ({ id: 'journal-hero-' + (i + 1), key: i, opacity: slide === i ? 1 : 0, hint: 'Foto atmosferă ' + (i + 1), src: this.img(i) })),
+
+      filters: filterLabels.map((label, i) => ({
+        label, key: i,
+        bg: filter === i ? 'var(--accent)' : 'transparent',
+        border: filter === i ? 'var(--accent)' : 'var(--border3)',
+        color: filter === i ? 'var(--bg)' : 'var(--fg)',
+        pick: () => this.setState({ filter: i })
+      })),
+      galleries: (lang === 'en' ? [
+        ['Ana & Ștefan', 'Wedding · Săbăoani', '58vh'],
+        ['Tech Summit Gala', 'Corporate · Piatra Neamț', '42vh'],
+        ['Ioana & Vlad', 'Wedding · Tămășeni', '50vh'],
+        ['Book Launch', 'Event · Roman', '42vh'],
+        ['Diana & Paul', 'Wedding · Iași', '58vh'],
+        ['Portrait Sofia', 'Portrait · Bicaz', '50vh']
+      ] : [
+        ['Ana & Ștefan', 'Nuntă · Săbăoani', '58vh'],
+        ['Tech Summit Gala', 'Corporate · Piatra Neamț', '42vh'],
+        ['Ioana & Vlad', 'Nuntă · Tămășeni', '50vh'],
+        ['Lansare de carte', 'Eveniment · Roman', '42vh'],
+        ['Diana & Paul', 'Nuntă · Iași', '58vh'],
+        ['Portret Sofia', 'Portret · Bicaz', '50vh']
+      ]).map(([title, meta, h], i) => g('g-' + (i + 1), title, meta, h, i)),
+      posts: this.articles.map((a, i) => ({
+        date: a.date, title: a.title, excerpt: a.excerpt,
+        id: 'post-' + (i + 1), key: i, src: this.img(i + 4),
+        open: e => { e.preventDefault(); this.setState({ page: 'article', article: i }); window.scrollTo(0, 0); }
+      })),
+      article: (() => {
+        const a = this.articles[this.state.article] || this.articles[0];
+        return { ...a, src: this.img(this.state.article + 4),
+          body: a.body.map((t, i) => ({ key: i, text: t })) };
+      })(),
+      backToJournal: e => { e.preventDefault(); this.setState({ page: 'journal' }); window.scrollTo(0, 0); },
+      isArticle: page === 'article',
+    };
+  }
+}
+</script>
+</body>
+</html>

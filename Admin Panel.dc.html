@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_ds/design-system-b5a3937c-e3d9-4932-8442-7a83b71f2e5d/styles.css">
+<script src="_ds/design-system-b5a3937c-e3d9-4932-8442-7a83b71f2e5d/_ds_bundle.js"></script>
+<style>
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  a { color:var(--primary-text); }
+  a:hover { text-decoration:underline; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:var(--background);color:var(--foreground);font-size:14px">
+
+  <sc-if value="{{ authed }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;height:100vh">
+      <div class="sidebar" style="border-radius:0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow:auto">
+        <div style="padding:0.5rem 0.5rem 1.25rem;display:flex;align-items:center;gap:10px">
+          <div class="avatar avatar-sm" style="font-family:'Dancing Script',cursive;font-size:16px">A</div>
+          <div style="display:flex;flex-direction:column;line-height:1.2">
+            <span style="font-weight:600;font-size:13px">Alexandru Ciobanu</span>
+            <span style="font-size:11px;color:var(--muted-foreground)">Panou admin</span>
+          </div>
+        </div>
+        <div class="side-label">Conținut</div>
+        <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="3">
+          <div onClick="{{ n.select }}" class="{{ n.cls }}">
+            <span class="ico" style="display:flex" dangerouslySetInnerHTML="{{ n.icon }}"></span>
+            <span>{{ n.label }}</span>
+          </div>
+        </sc-for>
+        <div style="margin-top:auto;padding-top:12px">
+          <div class="sep-h" style="margin-bottom:12px"></div>
+          <button onClick="{{ logout }}" class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;color:var(--muted-foreground)">Ieși din panou</button>
+        </div>
+      </div>
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;overflow:hidden">
+        <div class="topnav" style="flex-shrink:0">
+          <div style="flex:1;font-weight:500;font-size:15px">{{ sectionTitle }}</div>
+          <a href="#" onClick="{{ backToSite }}" style="font-size:13px;color:var(--muted-foreground)">Vezi site-ul →</a>
+        </div>
+
+        <div style="padding:32px 40px;flex:1;overflow:auto">
+
+          <sc-if value="{{ isGalleries }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+              <p class="card-desc" style="margin:0">Galeriile afișate în pagina Portofoliu.</p>
+              <button class="btn btn-default btn-sm">Adaugă galerie</button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Galerie</th><th>Locație</th><th>Fotografii</th><th></th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ galleries }}" as="g" hint-placeholder-count="5">
+                    <tr>
+                      <td style="font-weight:500">{{ g.title }}</td>
+                      <td style="color:var(--muted-foreground)">{{ g.meta }}</td>
+                      <td class="num">{{ g.count }}</td>
+                      <td class="ta-r"><button class="btn btn-ghost btn-icon" title="Editează"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isPricing }}" hint-placeholder-val="{{ false }}">
+            <p class="card-desc" style="margin:0 0 20px">Pachetele afișate în pagina Pachete.</p>
+            <div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+              <sc-for list="{{ packages }}" as="p" hint-placeholder-count="6">
+                <div class="card card-sm">
+                  <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+                    <div>
+                      <div class="card-title">{{ p.name }}</div>
+                      <div class="card-desc" style="margin-top:2px">{{ p.group }}</div>
+                    </div>
+                    <span class="badge badge-outline num">{{ p.price }}</span>
+                  </div>
+                  <div class="card-content">
+                    <div class="field">
+                      <label class="field-label">Preț (euro)</label>
+                      <input class="input" value="{{ p.priceVal }}" style="max-width:14rem" />
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isJournal }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+              <p class="card-desc" style="margin:0">Articolele afișate în pagina Jurnal.</p>
+              <button onClick="{{ newArticle }}" class="btn btn-default btn-sm">Articol nou</button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Titlu</th><th>Categorie</th><th>Dată</th><th></th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ articles }}" as="a" hint-placeholder-count="6">
+                    <tr>
+                      <td style="font-weight:500;max-width:360px;white-space:normal">{{ a.title }}</td>
+                      <td><span class="badge badge-secondary">{{ a.category }}</span></td>
+                      <td style="color:var(--muted-foreground)">{{ a.date }}</td>
+                      <td class="ta-r">
+                        <button onClick="{{ a.edit }}" class="btn btn-ghost btn-icon" title="Editează"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+                        <button onClick="{{ a.remove }}" class="btn btn-ghost btn-icon" title="Șterge" style="color:var(--destructive)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                      </td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ editorOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:300;background:oklch(0.145 0 0 / 0.5);display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="surface" style="width:100%;max-width:32rem;padding:1.75rem;display:flex;flex-direction:column;gap:16px">
+        <div class="card-title">{{ editorTitle }}</div>
+        <div class="field" style="max-width:none">
+          <label class="field-label">Titlu</label>
+          <input class="input" value="{{ draft.title }}" onChange="{{ onDraftTitle }}" />
+        </div>
+        <div style="display:flex;gap:14px">
+          <div class="field" style="max-width:none;flex:1">
+            <label class="field-label">Categorie</label>
+            <input class="input" value="{{ draft.category }}" onChange="{{ onDraftCategory }}" />
+          </div>
+          <div class="field" style="max-width:none;flex:1">
+            <label class="field-label">Dată</label>
+            <input class="input" value="{{ draft.date }}" onChange="{{ onDraftDate }}" />
+          </div>
+        </div>
+        <div class="field" style="max-width:none">
+          <label class="field-label">Extras (afișat în listă)</label>
+          <textarea class="textarea" style="min-height:3rem" value="{{ draft.excerpt }}" onChange="{{ onDraftExcerpt }}"></textarea>
+        </div>
+        <div class="field" style="max-width:none">
+          <label class="field-label">Conținut (un paragraf per rând)</label>
+          <textarea class="textarea" style="min-height:7rem" value="{{ draft.bodyText }}" onChange="{{ onDraftBody }}"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+          <button onClick="{{ closeEditor }}" class="btn btn-outline btn-sm">Anulează</button>
+          <button onClick="{{ saveArticle }}" class="btn btn-default btn-sm">Salvează</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showLoginPrompt }}" hint-placeholder-val="{{ false }}">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="surface" style="width:100%;max-width:22rem;padding:2rem;display:flex;flex-direction:column;gap:6px">
+        <div class="card-title">Acces admin</div>
+        <div class="card-desc">Introdu parola pentru a continua.</div>
+        <div class="field" style="margin-top:14px;max-width:none">
+          <input type="password" class="input {{ errClass }}" placeholder="Parolă" value="{{ pwInput }}" onChange="{{ onPwChange }}" onKeyDown="{{ onPwKey }}" autoFocus="{{ true }}" />
+          <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}"><span class="field-error">Parolă incorectă.</span></sc-if>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+          <a href="#" onClick="{{ backToSite }}" class="btn btn-outline btn-sm">Anulează</a>
+          <button onClick="{{ submitPw }}" class="btn btn-default btn-sm">Intră</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { authed: false, showLogin: true, pwInput: '', showError: false, section: 'galleries', editing: null, draft: null };
+
+  icons = {
+    galleries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
+    pricing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12"/><path d="M15 9H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H8"/></svg>',
+    journal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>'
+  };
+
+  ADMIN_PASSWORD = 'alexandru2026';
+
+  galleries = [
+    { title: 'Ana & Ștefan', meta: 'Nuntă · Săvinești', count: 620 },
+    { title: 'Corporate Roman', meta: 'Corporate · Roman', count: 210 },
+    { title: 'Diana & Mihai', meta: 'Nuntă · Piatra Neamț', count: 540 },
+    { title: 'Cununie Elena & Radu', meta: 'Cununie · Bacău', count: 180 },
+    { title: 'Botez Matei', meta: 'Botez · Roman', count: 260 },
+    { title: 'Portret Sofia', meta: 'Portret · Bicaz', count: 60 }
+  ];
+
+  packages = [
+    { name: 'Pachetul Foto Premium', group: 'Pachete foto', price: '1.000 euro', priceVal: '1000' },
+    { name: 'Pachetul Foto Top', group: 'Pachete foto', price: '1.500 euro', priceVal: '1500' },
+    { name: 'Pachetul Foto Exclusiv', group: 'Pachete foto', price: '1.900 euro', priceVal: '1900' },
+    { name: 'Pachetul Foto Video Premium', group: 'Pachete foto video', price: '1.800 euro', priceVal: '1800' },
+    { name: 'Pachetul Foto Video Top', group: 'Pachete foto video', price: '2.500 euro', priceVal: '2500' },
+    { name: 'Pachetul Foto Video Exclusiv', group: 'Pachete foto video', price: '3.300 euro', priceVal: '3300' }
+  ];
+
+  STORAGE_KEY = 'ac_journal_articles';
+
+  articlesSeed = [
+    { title: 'Top locații pentru ședințe foto în Roman și împrejurimi', category: 'Fotograf nuntă Roman', date: '9 Aprilie 2025',
+      excerpt: 'Roman și împrejurimile sale oferă o varietate de locații ideale pentru realizarea unor ședințe foto memorabile.',
+      body: ['Alegerea locației este una dintre primele decizii care schimbă complet felul în care arată o ședință foto. Roman și zona din jur au un avantaj rar: pe o rază de câțiva kilometri găsești deopotrivă arhitectură veche, maluri de râu, păduri dese și câmpuri deschise.',
+        'Centrul vechi funcționează bine dimineața devreme, când străzile sunt goale și lumina cade lateral pe fațade. Pentru cadre mai intime, malul Moldovei oferă vegetație și apă în aceeași ramă, iar la apus lumina se răsfrânge frumos.',
+        'Pădurile din împrejurimi sunt alegerea potrivită pentru cuplurile care vor ceva liniștit și puțin izolat. Vara lumina se filtrează prin frunziș și creează un contrast blând, care se potrivește foarte bine cu fotografia documentară.',
+        'Recomandarea mea practică: alegeți două locații apropiate, nu cinci împrăștiate. Timpul petrecut în mașină se scade direct din timpul de fotografiat, iar cele mai bune cadre vin după primele douăzeci de minute, când oamenii se relaxează.'] },
+    { title: 'Ghid complet pentru organizarea botezului în Bacău', category: 'Fotografie de botez', date: '9 Aprilie 2025',
+      excerpt: 'De la pregătiri la fotografii memorabile — ce trebuie să știi când organizezi un botez.',
+      body: ['Botezul are un ritm diferit de nuntă: totul se întâmplă mai repede, iar momentele importante durează câteva secunde. De aceea planificarea contează mai mult decât pare la prima vedere.',
+        'Începeți cu biserica. Verificați ora exactă a slujbei și dacă preotul permite fotografierea în timpul ritualului. Unele biserici au restricții clare, iar asta schimbă complet felul în care se acoperă evenimentul.',
+        'Pregătirile de acasă merită timp. Sunt momentele cele mai calde ale zilei, cu familia strânsă, și de obicei cele mai puțin fotografiate. Douăzeci de minute în plus acolo fac diferența în albumul final.',
+        'La restaurant, cereți să fiți așezați aproape de o sursă de lumină naturală dacă evenimentul e în timpul zilei. Sălile întunecate cu lumini colorate sunt cea mai frecventă problemă tehnică a unui botez.'] },
+    { title: 'Fotograf cununie civilă Bacău: amintiri de neuitat pentru ziua ta specială', category: 'Cununie civilă', date: '9 Aprilie 2025',
+      excerpt: 'Cununia civilă este un moment unic și emoționant în viața unui cuplu. Este ziua în care vă angajați oficial.',
+      body: ['Cununia civilă este adesea tratată ca formalitate, dar rămâne una dintre cele mai emoționante zile din viața unui cuplu. Este scurtă, concentrată și, tocmai de aceea, ușor de ratat fotografic.',
+        'Ceremonia propriu-zisă durează de obicei sub zece minute. În acel interval se întâmplă semnarea, schimbul de verighete și primele felicitări. Un fotograf care cunoaște desfășurarea știe unde să stea încă de la început.',
+        'După ceremonie urmează partea relaxată: ieșirea, îmbrățișările, poza de grup cu familia. Merită alocate treizeci de minute pentru o scurtă ședință foto în apropiere, cât timp emoția e încă proaspătă.',
+        'Dacă cununia civilă are loc într-o zi separată de nuntă, o puteți trata ca pe un eveniment de sine stătător, cu propriile fotografii și propriul album.'] },
+    { title: 'Ce stil de fotografie de nuntă ți se potrivește', category: 'Sfaturi', date: '9 Aprilie 2025',
+      excerpt: 'Fiecare cuplu este diferit, la fel și felul în care își imaginează ziua nunții.',
+      body: ['Alegerea stilului de fotografie care vi se potrivește este mai importantă decât alegerea echipamentului sau a numărului de fotografii livrate. Stilul decide cum va arăta ziua voastră peste zece ani.',
+        'Fotografia documentară înseamnă intervenție minimă. Fotograful observă și fotografiază ce se întâmplă, fără să regizeze. Rezultatul e sincer și emoțional, dar mai puțin controlat.',
+        'Fotografia editorială împrumută din modă: cadre construite, atenție la pozare și la lumină. Fotografiile arată impecabil, însă cer timp și disponibilitatea cuplului de a colabora.',
+        'Cele mai multe nunți se fotografiază bine cu un amestec al celor două: documentar în timpul zilei, editorial în ședința de cuplu. Discutați asta cu fotograful înainte de a semna, nu în ziua nunții.'] },
+    { title: 'Cum alegi fotograful perfect pentru nunta ta în Bacău', category: 'Sfaturi', date: '9 Aprilie 2025',
+      excerpt: 'Câteva criterii practice care contează mai mult decât prețul sau numărul de fotografii promise.',
+      body: ['Primul criteriu nu este prețul, ci consistența. Cereți să vedeți o nuntă întreagă, nu o selecție de cele mai bune zece cadre din cinci evenimente diferite. Un portofoliu bun arată la fel de bine de la primul cadru la ultimul.',
+        'Al doilea criteriu este disponibilitatea la comunicare. Un fotograf care răspunde clar și repede înainte de contract va face la fel și în ziua nunții, când planificarea se schimbă din mers.',
+        'Al treilea criteriu este potrivirea umană. Petreceți cu fotograful mai mult timp decât cu oricine altcineva în ziua nunții. Dacă vă simțiți incomod la prima întâlnire, se va vedea în fotografii.',
+        'În final, citiți contractul. Termenul de livrare, numărul minim de fotografii și ce se întâmplă în caz de forță majoră sunt lucruri care trebuie scrise, nu promise verbal.'] },
+    { title: 'Importanța orelor în pregătirile de nuntă', category: 'Organizare', date: '22 Mai 2024',
+      excerpt: 'Un aspect adesea subestimat, dar esențial pentru ca ziua nunții să decurgă fără grabă.',
+      body: ['Ziua nunții este un eveniment unic, plin de emoție și momente memorabile, dar pentru ca totul să decurgă perfect, organizarea trebuie să fie impecabilă. Programul orar este partea care se strică cel mai des.',
+        'Regula pe care o repet fiecărui cuplu: adăugați treizeci de minute tampon după machiaj și coafură. Este întârzierea cea mai frecventă și singura care se propagă în tot restul zilei.',
+        'Ședința foto de cuplu are nevoie de o oră, nu de douăzeci de minute între biserică și restaurant. Dacă lumina apusului cade în mijlocul cinei, merită să ieșiți zece minute din sală pentru câteva cadre.',
+        'Ultimul sfat: stabiliți orele împreună cu fotograful, nu separat. El știe cât durează fiecare etapă și unde se pierde timpul, pentru că a văzut același tipar la sute de evenimente.'] }
+  ];
+
+  loadArticles() {
+    try {
+      const raw = localStorage.getItem(this.STORAGE_KEY);
+      if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed) && parsed.length) return parsed; }
+    } catch (e) {}
+    return this.articlesSeed.slice();
+  }
+  persistArticles() {
+    try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.articlesList)); } catch (e) {}
+  }
+
+  articlesList = this.loadArticles();
+
+  sectionMeta = {
+    galleries: { label: 'Galerii', title: 'Galerii — Portofoliu' },
+    pricing: { label: 'Pachete', title: 'Pachete de prețuri' },
+    journal: { label: 'Jurnal', title: 'Articole de jurnal' }
+  };
+
+  renderVals() {
+    const { authed, showLogin, pwInput, showError, section, editing, draft } = this.state;
+    return {
+      authed,
+      showLoginPrompt: !authed && showLogin,
+      pwInput, showError,
+      errClass: showError ? 'input-invalid' : '',
+      onPwChange: e => this.setState({ pwInput: e.target.value, showError: false }),
+      onPwKey: e => { if (e.key === 'Enter') this.submitPw(); },
+      submitPw: () => this.submitPw(),
+      backToSite: e => { e.preventDefault(); this.setState({ showLogin: false, pwInput: '', showError: false }); },
+      logout: () => this.setState({ authed: false, showLogin: false, pwInput: '' }),
+      sectionTitle: this.sectionMeta[section].title,
+      isGalleries: section === 'galleries', isPricing: section === 'pricing', isJournal: section === 'journal',
+      galleries: this.galleries, packages: this.packages,
+      articles: this.articlesList.map((a, i) => ({
+        ...a, key: i,
+        edit: () => this.setState({ editing: i, draft: { title: a.title, category: a.category, date: a.date, excerpt: a.excerpt || '', bodyText: (a.body || []).join('\n\n') } }),
+        remove: () => { this.articlesList.splice(i, 1); this.persistArticles(); this.forceUpdate(); }
+      })),
+      editorOpen: editing !== null,
+      editorTitle: editing === -1 ? 'Articol nou' : 'Editează articolul',
+      draft: draft || { title: '', category: '', date: '', excerpt: '', bodyText: '' },
+      onDraftTitle: e => this.setState({ draft: { ...draft, title: e.target.value } }),
+      onDraftCategory: e => this.setState({ draft: { ...draft, category: e.target.value } }),
+      onDraftDate: e => this.setState({ draft: { ...draft, date: e.target.value } }),
+      onDraftExcerpt: e => this.setState({ draft: { ...draft, excerpt: e.target.value } }),
+      onDraftBody: e => this.setState({ draft: { ...draft, bodyText: e.target.value } }),
+      newArticle: () => this.setState({ editing: -1, draft: { title: '', category: '', date: '', excerpt: '', bodyText: '' } }),
+      closeEditor: () => this.setState({ editing: null, draft: null }),
+      saveArticle: () => {
+        const clean = { title: draft.title, category: draft.category, date: draft.date, excerpt: draft.excerpt,
+          body: draft.bodyText.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean) };
+        if (editing === -1) this.articlesList.unshift(clean);
+        else this.articlesList[editing] = clean;
+        this.persistArticles();
+        this.setState({ editing: null, draft: null });
+      },
+      navItems: ['galleries', 'pricing', 'journal'].map(key => ({
+        key, label: this.sectionMeta[key].label, icon: { __html: this.icons[key] },
+        cls: 'side-item' + (section === key ? ' side-item-active' : ''),
+        select: () => this.setState({ section: key })
+      }))
+    };
+  }
+
+  submitPw() {
+    if (this.state.pwInput === this.ADMIN_PASSWORD) {
+      this.setState({ authed: true, showLogin: false, pwInput: '' });
+    } else {
+      this.setState({ showError: true });
+    }
+  }
+}
+</script>
+</body>
+</html>
