@@ -1,18 +1,40 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getPhotoPool } from "@/lib/db/photos";
+import { PHOTOGRAPHER_PORTRAIT } from "@/lib/db/fixed-photos";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
-import type { Photo } from "@/lib/db/models";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { getSiteUrl } from "@/lib/site-url";
 
-// Alexandru's own portrait, next to his bio — a fixed piece of content, not
-// part of the interchangeable pool used for hero slideshows/mosaics.
-const PHOTOGRAPHER_PORTRAIT: Photo = {
-  publicId: "ac_x3kqxa",
-  secureUrl: "https://res.cloudinary.com/dm7ttgpta/image/upload/v1788563368/ac_x3kqxa.jpg",
-  width: 447,
-  height: 447,
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const dict = getDictionary(lang);
+  return buildPageMetadata({
+    lang,
+    path: "/despre",
+    title: dict.nav.about,
+    description: dict.seo.about.description,
+    image: {
+      url: PHOTOGRAPHER_PORTRAIT.secureUrl,
+      width: PHOTOGRAPHER_PORTRAIT.width,
+      height: PHOTOGRAPHER_PORTRAIT.height,
+      alt: dict.about.portraitAlt,
+    },
+  });
+}
+
+const PERSON_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Alexandru Ciobanu",
+  jobTitle: "Fotograf de evenimente",
+  image: PHOTOGRAPHER_PORTRAIT.secureUrl,
+  url: `${getSiteUrl()}/despre`,
+  worksFor: { "@type": "ProfessionalService", name: "Alexandru Ciobanu Fotografie" },
 };
 
 export default async function AboutPage() {
@@ -27,7 +49,13 @@ export default async function AboutPage() {
 
   return (
     <>
-      <AtmosphereHero images={heroSlides} title={dict.nav.about} subtitle={t.heroSubtitle} />
+      <JsonLd id="person-jsonld" data={PERSON_JSON_LD} />
+      <AtmosphereHero
+        images={heroSlides}
+        alt={dict.seo.altFallback}
+        title={dict.nav.about}
+        subtitle={t.heroSubtitle}
+      />
 
       <div className="relative z-1 bg-bg">
         <section className="px-6 py-20 text-center lg:px-10 lg:py-32.5">
@@ -70,7 +98,7 @@ export default async function AboutPage() {
               <div className="h-55 max-h-105 min-h-50 lg:h-[74vh]">
                 <Image
                   src={portrait.secureUrl}
-                  alt=""
+                  alt={dict.seo.altFallback}
                   width={portrait.width}
                   height={portrait.height}
                   sizes="(min-width: 1024px) 32vw, 100vw"
@@ -124,7 +152,7 @@ export default async function AboutPage() {
             <div className="h-55">
               <Image
                 src={bioPhoto.secureUrl}
-                alt=""
+                alt={t.portraitAlt}
                 width={bioPhoto.width}
                 height={bioPhoto.height}
                 sizes="(min-width: 1024px) 220px, 100vw"

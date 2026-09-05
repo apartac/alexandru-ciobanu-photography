@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -6,6 +7,27 @@ import { getTestimonials } from "@/lib/db/testimonials";
 import { HomeHero } from "@/components/hero/home-hero";
 import { PhotoMosaic } from "@/components/home/photo-mosaic";
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const dict = getDictionary(lang);
+  const pool = await getPhotoPool();
+  const heroPhoto = pool[0];
+  return buildPageMetadata({
+    lang,
+    path: "/",
+    description: dict.seo.home.description,
+    image: heroPhoto
+      ? {
+          url: heroPhoto.secureUrl,
+          width: heroPhoto.width,
+          height: heroPhoto.height,
+          alt: dict.seo.altFallback,
+        }
+      : undefined,
+  });
+}
 
 export default async function HomePage() {
   const lang = await getLang();
@@ -18,7 +40,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HomeHero images={pool.slice(0, 3)} titleLines={t.heroTitleLines} />
+      <HomeHero images={pool.slice(0, 3)} alt={dict.seo.altFallback} titleLines={t.heroTitleLines} />
 
       <div className="relative z-1 bg-bg">
         <section className="mx-auto max-w-245 px-6 py-27.5 lg:px-10">
@@ -36,7 +58,7 @@ export default async function HomePage() {
         </section>
 
         <section className="relative pb-10 sm:px-10">
-          <PhotoMosaic photos={pool} />
+          <PhotoMosaic photos={pool} alt={dict.seo.altFallback} />
           <div className="flex justify-center pt-10">
             <Link href="/portofoliu" className="eyebrow">
               {t.allGalleries}

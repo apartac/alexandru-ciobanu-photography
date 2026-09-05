@@ -1,9 +1,16 @@
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getArticleBySlug } from "@/lib/db/articles";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildArticleMetaDescription } from "@/lib/seo/description";
+import { buildArticleImageAlt } from "@/lib/seo/alt-text";
+import { getSiteUrl } from "@/lib/site-url";
 
 const dateFormatter = new Intl.DateTimeFormat("ro-RO", {
   day: "numeric",
@@ -11,22 +18,62 @@ const dateFormatter = new Intl.DateTimeFormat("ro-RO", {
   year: "numeric",
 });
 
+const getCachedArticleBySlug = cache(getArticleBySlug);
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/jurnal/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const [lang, article] = await Promise.all([getLang(), getCachedArticleBySlug(slug)]);
+  if (!article) notFound();
+
+  // Articles are Romanian-only content — title/description don't translate
+  // with the lang toggle, only the surrounding OG locale does.
+  return buildPageMetadata({
+    lang,
+    path: `/jurnal/${article.slug}`,
+    title: article.title,
+    description: buildArticleMetaDescription(article.excerpt),
+    ogType: "article",
+    publishedTime: article.date.toISOString(),
+    image: {
+      url: article.coverImage.secureUrl,
+      width: article.coverImage.width,
+      height: article.coverImage.height,
+      alt: buildArticleImageAlt(article),
+    },
+  });
+}
+
 export default async function ArticlePage({
   params,
 }: PageProps<"/jurnal/[slug]">) {
   const { slug } = await params;
-  const [lang, article] = await Promise.all([getLang(), getArticleBySlug(slug)]);
+  const [lang, article] = await Promise.all([getLang(), getCachedArticleBySlug(slug)]);
 
   if (!article) notFound();
 
   const dict = getDictionary(lang).article;
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.excerpt,
+    image: [article.coverImage.secureUrl],
+    datePublished: article.date.toISOString(),
+    author: { "@type": "Person", name: "Alexandru Ciobanu" },
+    publisher: { "@type": "ProfessionalService", name: "Alexandru Ciobanu Fotografie" },
+    mainEntityOfPage: `${getSiteUrl()}/jurnal/${article.slug}`,
+  };
+
   return (
     <>
+      <JsonLd id="article-jsonld" data={articleJsonLd} />
       <div className="relative h-[64vh] min-h-95 overflow-hidden">
         <Image
           src={article.coverImage.secureUrl}
-          alt=""
+          alt={buildArticleImageAlt(article)}
           fill
           sizes="100vw"
           className="object-cover"

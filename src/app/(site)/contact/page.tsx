@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { ContactForm } from "@/components/contact/contact-form";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const dict = getDictionary(lang);
+  return buildPageMetadata({
+    lang,
+    path: "/contact",
+    title: dict.nav.contact,
+    description: dict.contact.intro,
+  });
+}
 
 export default async function ContactPage() {
   const lang = await getLang();

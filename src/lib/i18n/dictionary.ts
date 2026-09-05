@@ -48,6 +48,7 @@ export interface Dictionary {
     goodFitTitle: string;
     goodFitParagraph: string;
     startConversation: string;
+    portraitAlt: string;
   };
   work: {
     heroSubtitle: string;
@@ -75,5 +76,16 @@ export interface Dictionary {
     submitting: string;
     thankYou: string;
     error: string;
+  };
+  seo: {
+    siteDescription: string;
+    altFallback: string;
+    home: { description: string };
+    about: { description: string };
+    portfolio: { description: string };
+    foto: { description: string };
+    fotoVideo: { description: string };
+    journal: { description: string };
+    gallery: { descriptionSuffix: string };
   };
 }

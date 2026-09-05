@@ -60,6 +60,7 @@ export const ro: Dictionary = {
     goodFitParagraph:
       "Lucrez cu miri și organizatori care vor fotografii oneste — momente care rămân adevărate și peste ani, nu doar o poză bine luminată.",
     startConversation: "Hai să vorbim",
+    portraitAlt: "Portret Alexandru Ciobanu, fotograf de evenimente",
   },
   work: {
     heroSubtitle: "01 — Lucrări alese",
@@ -87,5 +88,35 @@ export const ro: Dictionary = {
     submitting: "Se trimite...",
     thankYou: "Mulțumesc — răspund în scurt timp.",
     error: "A apărut o eroare. Verifică datele și încearcă din nou.",
+  },
+  seo: {
+    siteDescription:
+      "Fotografie de eveniment în Neamț și în toată țara — nunți, petreceri corporate, concerte.",
+    altFallback: "Fotografie de eveniment realizată de Alexandru Ciobanu",
+    home: {
+      description:
+        "Fotografie de eveniment în Neamț și în toată țara — nunți, petreceri corporate, concerte.",
+    },
+    about: {
+      description:
+        "Fotograf de evenimente din Tămășeni, Neamț, de peste 12 ani — fotografii oneste, fără poze regizate, din spatele camerei.",
+    },
+    portfolio: {
+      description:
+        "Galerii foto din nunți, petreceri corporate și concerte, fotografiate în stil documentar.",
+    },
+    foto: {
+      description:
+        "Pachete foto pentru evenimente — acoperire completă, în stil documentar, fără poze regizate.",
+    },
+    fotoVideo: {
+      description: "Foto și video împreună, pentru o poveste completă a zilei tale, din unghiuri diferite.",
+    },
+    journal: {
+      description: "Sfaturi și povești din spatele camerei.",
+    },
+    gallery: {
+      descriptionSuffix: "fotografii oneste, fără poze regizate, semnate Alexandru Ciobanu.",
+    },
   },
 };

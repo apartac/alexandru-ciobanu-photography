@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getPhotoPool } from "@/lib/db/photos";
@@ -5,6 +6,18 @@ import { getGalleries } from "@/lib/db/galleries";
 import { getTestimonials } from "@/lib/db/testimonials";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
 import { WorkGrid } from "@/components/work/work-grid";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const dict = getDictionary(lang);
+  return buildPageMetadata({
+    lang,
+    path: "/portofoliu",
+    title: dict.nav.portfolio,
+    description: dict.seo.portfolio.description,
+  });
+}
 
 export default async function WorkPage() {
   const lang = await getLang();
@@ -20,6 +33,7 @@ export default async function WorkPage() {
     <>
       <AtmosphereHero
         images={pool.slice(6, 9)}
+        alt={dict.seo.altFallback}
         title={dict.nav.portfolio}
         subtitle={dict.work.heroSubtitle}
       />

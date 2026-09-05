@@ -4,15 +4,17 @@ import type { Photo } from "@/lib/db/models";
 
 export function HomeHero({
   images,
+  alt,
   titleLines,
 }: {
   images: Photo[];
+  alt: string;
   titleLines: string[];
 }) {
   return (
     <header className="relative h-screen min-h-[620px]">
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <CrossfadeSlideshow images={images}>
+        <CrossfadeSlideshow images={images} alt={alt}>
           <div
             className="pointer-events-none absolute inset-0"
             style={{

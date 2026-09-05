@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Article } from "@/lib/db/models";
+import { buildArticleImageAlt } from "@/lib/seo/alt-text";
 
 // Articles are Romanian-only content (see the site-design-system skill and
 // the seed data) — the date is formatted RO regardless of the lang toggle,
@@ -40,7 +41,7 @@ export function JournalList({ articles }: { articles: Article[] }) {
           <div className="h-27.5">
             <Image
               src={article.coverImage.secureUrl}
-              alt=""
+              alt={buildArticleImageAlt(article)}
               width={article.coverImage.width}
               height={article.coverImage.height}
               className="h-full w-full object-cover"

@@ -8,7 +8,7 @@ const HEIGHT_CLASSES: Record<HeightVariant, string> = {
   tall: "h-40 sm:h-48 lg:h-90",
 };
 
-export function PhotoMosaic({ photos }: { photos: Photo[] }) {
+export function PhotoMosaic({ photos, alt }: { photos: Photo[]; alt: string }) {
   return (
     <div className="columns-2 gap-1 sm:columns-3 lg:columns-4">
       {photos.map((photo, i) => (
@@ -18,7 +18,7 @@ export function PhotoMosaic({ photos }: { photos: Photo[] }) {
         >
           <Image
             src={photo.secureUrl}
-            alt=""
+            alt={alt}
             width={photo.width}
             height={photo.height}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"

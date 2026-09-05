@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getPhotoPool } from "@/lib/db/photos";
@@ -6,6 +7,18 @@ import { getProcessSteps } from "@/lib/db/process-steps";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
 import { PricingTable } from "@/components/pricing/pricing-table";
 import { ProcessSteps } from "@/components/pricing/process-steps";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const dict = getDictionary(lang);
+  return buildPageMetadata({
+    lang,
+    path: "/foto-video",
+    title: dict.nav.photoVideo,
+    description: dict.seo.fotoVideo.description,
+  });
+}
 
 export default async function PhotoVideoPricingPage() {
   const lang = await getLang();
@@ -20,6 +33,7 @@ export default async function PhotoVideoPricingPage() {
     <>
       <AtmosphereHero
         images={pool.slice(0, 3)}
+        alt={dict.seo.altFallback}
         title={dict.nav.photoVideo}
         subtitle="Pachete foto video pentru 2026"
       />

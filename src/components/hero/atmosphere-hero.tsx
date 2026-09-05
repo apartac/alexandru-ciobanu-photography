@@ -7,17 +7,19 @@ import type { Photo } from "@/lib/db/models";
 // supporting line underneath.
 export function AtmosphereHero({
   images,
+  alt,
   title,
   subtitle,
 }: {
   images: Photo[];
+  alt: string;
   title: string;
   subtitle?: string;
 }) {
   return (
     <>
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <CrossfadeSlideshow images={images}>
+        <CrossfadeSlideshow images={images} alt={alt}>
           <div
             className="pointer-events-none absolute inset-0"
             style={{

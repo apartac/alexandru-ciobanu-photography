@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Roboto, Dancing_Script, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
 import { getLang } from "@/lib/i18n/get-lang";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getPhotoPool } from "@/lib/db/photos";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -27,11 +30,40 @@ const cormorantGaramond = Cormorant_Garamond({
   style: ["normal", "italic"],
 });
 
-export const metadata: Metadata = {
-  title: "Alexandru Ciobanu — Fotografie de eveniment",
-  description:
-    "Fotografie de eveniment în Neamț și în toată țara — nunți, petreceri corporate, concerte.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const dict = getDictionary(lang);
+  const pool = await getPhotoPool();
+  const fallbackImage = pool[0];
+
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: {
+      default:
+        lang === "ro"
+          ? "Alexandru Ciobanu — Fotografie de eveniment"
+          : "Alexandru Ciobanu — Event Photography",
+      template: "%s — Alexandru Ciobanu",
+    },
+    description: dict.seo.siteDescription,
+    robots: { index: true, follow: true },
+    openGraph: {
+      siteName: "Alexandru Ciobanu",
+      locale: lang === "ro" ? "ro_RO" : "en_US",
+      type: "website",
+      images: fallbackImage
+        ? [
+            {
+              url: fallbackImage.secureUrl,
+              width: fallbackImage.width,
+              height: fallbackImage.height,
+              alt: dict.seo.altFallback,
+            },
+          ]
+        : undefined,
+    },
+  };
+}
 
 // Runs before paint so the stored theme (or system preference) applies with
 // no flash; the language toggle doesn't need this treatment since it's a

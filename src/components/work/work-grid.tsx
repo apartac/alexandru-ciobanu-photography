@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Gallery } from "@/lib/db/models";
 import type { Lang } from "@/lib/i18n/get-lang";
+import { buildGalleryImageAlt } from "@/lib/seo/alt-text";
 
 export function WorkGrid({ galleries, lang }: { galleries: Gallery[]; lang: Lang }) {
   return (
@@ -19,7 +20,7 @@ export function WorkGrid({ galleries, lang }: { galleries: Gallery[]; lang: Lang
               {cover && (
                 <Image
                   src={cover.secureUrl}
-                  alt=""
+                  alt={buildGalleryImageAlt(gallery, lang)}
                   fill
                   sizes="(min-width: 1024px) 33vw, 50vw"
                   className="object-cover transition-transform duration-500 ease-out pointer-fine:hover:scale-[1.04]"

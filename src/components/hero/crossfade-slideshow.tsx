@@ -6,10 +6,12 @@ import type { Photo } from "@/lib/db/models";
 
 export function CrossfadeSlideshow({
   images,
+  alt,
   children,
   intervalMs = 5200,
 }: {
   images: Photo[];
+  alt: string;
   children?: ReactNode;
   intervalMs?: number;
 }) {
@@ -34,7 +36,7 @@ export function CrossfadeSlideshow({
         >
           <Image
             src={image.secureUrl}
-            alt=""
+            alt={alt}
             fill
             sizes="100vw"
             className="object-cover"

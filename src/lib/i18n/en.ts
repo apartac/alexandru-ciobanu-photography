@@ -60,6 +60,7 @@ export const en: Dictionary = {
     goodFitParagraph:
       "I work with couples and organizers who want honest photographs — moments that still feel true years from now, not just a well-lit picture.",
     startConversation: "Start a conversation",
+    portraitAlt: "Portrait of Alexandru Ciobanu, event photographer",
   },
   work: {
     heroSubtitle: "01 — Selected work",
@@ -87,5 +88,32 @@ export const en: Dictionary = {
     submitting: "Sending...",
     thankYou: "Thank you — I'll reply shortly.",
     error: "Something went wrong. Check your details and try again.",
+  },
+  seo: {
+    siteDescription:
+      "Event photography in Neamț and across Romania — weddings, corporate parties, concerts.",
+    altFallback: "Event photograph by Alexandru Ciobanu",
+    home: {
+      description: "Event photography in Neamț and across Romania — weddings, corporate parties, concerts.",
+    },
+    about: {
+      description:
+        "Event photographer based in Tămășeni, Neamț, for over 12 years — honest photographs, unposed, from behind the camera.",
+    },
+    portfolio: {
+      description: "Photo galleries from weddings, corporate parties and concerts, shot in a documentary style.",
+    },
+    foto: {
+      description: "Photo packages for events — full coverage, documentary style, unposed.",
+    },
+    fotoVideo: {
+      description: "Photo and video together, for the complete story of your day, from different angles.",
+    },
+    journal: {
+      description: "Tips and stories from behind the camera.",
+    },
+    gallery: {
+      descriptionSuffix: "honest photographs, unposed, by Alexandru Ciobanu.",
+    },
   },
 };
