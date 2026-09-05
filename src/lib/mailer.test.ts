@@ -12,6 +12,7 @@ import { sendContactNotification } from "./mailer";
 const PAYLOAD = {
   name: "Ioana Popescu",
   email: "ioana@example.com",
+  phone: "0712345678",
   eventDate: "2026-06-01",
   message: "Vrem sa discutam despre nunta noastra.",
 };
@@ -69,6 +70,7 @@ describe("sendContactNotification", () => {
     expect(sent.subject).toContain(PAYLOAD.name);
     expect(sent.text).toContain(PAYLOAD.message);
     expect(sent.text).toContain(PAYLOAD.eventDate);
+    expect(sent.text).toContain(PAYLOAD.phone);
   });
 
   it("falls back to SMTP_USER as the from address when SMTP_FROM isn't set", async () => {

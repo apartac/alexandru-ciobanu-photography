@@ -32,7 +32,7 @@ export function LoginForm() {
         />
         {invalid && (
           <span className="mt-1.5 block text-xs text-red-600">
-            Parolă incorectă.
+            {state.message ?? "Parolă incorectă."}
           </span>
         )}
       </div>

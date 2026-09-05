@@ -8,6 +8,7 @@ import {
   deletePricingPackageById,
 } from "@/lib/db/pricing";
 import { PricingPackageSchema, parseFeaturesText } from "@/lib/validation/pricing";
+import { checkAdminRateLimit } from "@/lib/rate-limit";
 
 export interface PricingFormState {
   status: "idle" | "success" | "error";
@@ -19,6 +20,10 @@ export async function savePricingPackage(
   formData: FormData,
 ): Promise<PricingFormState> {
   await requireAdmin();
+  const { allowed, retryAfterSeconds } = await checkAdminRateLimit("pricing");
+  if (!allowed) {
+    return { status: "error", message: `Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.` };
+  }
 
   const parsed = PricingPackageSchema.safeParse({
     category: formData.get("category"),
@@ -56,6 +61,8 @@ export async function savePricingPackage(
 
 export async function deletePricingPackage(id: string) {
   await requireAdmin();
+  const { allowed, retryAfterSeconds } = await checkAdminRateLimit("pricing");
+  if (!allowed) throw new Error(`Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.`);
   await deletePricingPackageById(id);
   revalidatePath("/admin/pricing");
   revalidatePath("/foto");

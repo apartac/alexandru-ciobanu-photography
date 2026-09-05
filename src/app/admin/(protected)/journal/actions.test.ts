@@ -53,6 +53,7 @@ beforeEach(async () => {
   mockUploadImageFile.mockResolvedValue(COVER);
   const db = await getDb();
   await db.collection("articles").deleteMany({});
+  await db.collection("rateLimits").deleteMany({});
 });
 
 describe("saveArticle", () => {
@@ -162,5 +163,19 @@ describe("deleteArticle", () => {
     await saveArticle({ status: "idle" }, formDataFrom({ ...VALID_FIELDS, cover: fakeImageFile() }));
     await expect(deleteArticle("garbage-id")).resolves.not.toThrow();
     expect(await getArticles()).toHaveLength(1);
+  });
+});
+
+describe("admin rate limiting", () => {
+  it("throttles saveArticle after 30 requests within the window", async () => {
+    for (let i = 0; i < 30; i++) {
+      await saveArticle({ status: "idle" }, formDataFrom({ ...VALID_FIELDS, cover: fakeImageFile() }));
+    }
+    const result = await saveArticle(
+      { status: "idle" },
+      formDataFrom({ ...VALID_FIELDS, cover: fakeImageFile() }),
+    );
+    expect(result.status).toBe("error");
+    expect(result.message).toMatch(/Prea multe cereri/);
   });
 });

@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/galleries";
 import { uploadImageFile, UploadError } from "@/lib/uploads";
 import { GallerySchema } from "@/lib/validation/gallery";
+import { checkAdminRateLimit } from "@/lib/rate-limit";
 
 export interface GalleryFormState {
   status: "idle" | "success" | "error";
@@ -30,6 +31,10 @@ export async function saveGallery(
   formData: FormData,
 ): Promise<GalleryFormState> {
   await requireAdmin();
+  const { allowed, retryAfterSeconds } = await checkAdminRateLimit("galleries");
+  if (!allowed) {
+    return { status: "error", message: `Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.` };
+  }
 
   const parsed = GallerySchema.safeParse({
     titleRo: formData.get("titleRo"),
@@ -82,20 +87,28 @@ export async function saveGallery(
   return { status: "success" };
 }
 
+async function enforceAdminRateLimit(): Promise<void> {
+  const { allowed, retryAfterSeconds } = await checkAdminRateLimit("galleries");
+  if (!allowed) throw new Error(`Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.`);
+}
+
 export async function deleteGallery(id: string) {
   await requireAdmin();
+  await enforceAdminRateLimit();
   await deleteGalleryById(id);
   revalidateGalleryPaths();
 }
 
 export async function removeGalleryImage(galleryId: string, publicId: string) {
   await requireAdmin();
+  await enforceAdminRateLimit();
   await removeGalleryImageDb(galleryId, publicId);
   revalidateGalleryPaths();
 }
 
 export async function setGalleryCover(galleryId: string, publicId: string) {
   await requireAdmin();
+  await enforceAdminRateLimit();
   await setGalleryCoverImage(galleryId, publicId);
   revalidateGalleryPaths();
 }

@@ -14,6 +14,7 @@ describe("insertContact", () => {
     await insertContact({
       name: "Ioana Popescu",
       email: "ioana@example.com",
+      phone: "0712345678",
       eventDate: "2026-06-01",
       message: "Vrem sa discutam despre nunta noastra.",
       locale: "ro",
@@ -35,6 +36,7 @@ describe("insertContact", () => {
     await insertContact({
       name: "A",
       email: "a@example.com",
+      phone: "0711111111",
       eventDate: "2026-01-01",
       message: "m1",
       locale: "ro",
@@ -42,6 +44,7 @@ describe("insertContact", () => {
     await insertContact({
       name: "B",
       email: "b@example.com",
+      phone: "0722222222",
       eventDate: "2026-02-02",
       message: "m2",
       locale: "en",

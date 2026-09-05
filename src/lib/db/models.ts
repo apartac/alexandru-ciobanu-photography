@@ -65,6 +65,7 @@ export interface Contact {
   _id: ObjectId;
   name: string;
   email: string;
+  phone: string;
   eventDate: string;
   message: string;
   locale: "ro" | "en";

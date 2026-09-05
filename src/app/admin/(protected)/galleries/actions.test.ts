@@ -61,6 +61,7 @@ beforeEach(async () => {
   mockUploadImageFile.mockReset();
   const db = await getDb();
   await db.collection("galleries").deleteMany({});
+  await db.collection("rateLimits").deleteMany({});
 });
 
 describe("saveGallery", () => {
@@ -244,5 +245,27 @@ describe("setGalleryCover", () => {
 
     const updated = await getGalleryById(gallery._id.toString());
     expect(updated!.images.map((i) => i.publicId)).toEqual(["b", "a"]);
+  });
+});
+
+describe("admin rate limiting", () => {
+  it("throttles saveGallery after 30 requests within the window", async () => {
+    for (let i = 0; i < 30; i++) {
+      await saveGallery({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    }
+    const result = await saveGallery({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    expect(result.status).toBe("error");
+    expect(result.message).toMatch(/Prea multe cereri/);
+  });
+
+  it("throttles deleteGallery (a void action) by throwing once the limit is hit", async () => {
+    await saveGallery({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    const [gallery] = await getGalleries();
+
+    // saveGallery above already used 1 of the 30 requests in this window.
+    for (let i = 0; i < 29; i++) {
+      await removeGalleryImage(gallery._id.toString(), "does-not-exist");
+    }
+    await expect(deleteGallery(gallery._id.toString())).rejects.toThrow("Prea multe cereri");
   });
 });

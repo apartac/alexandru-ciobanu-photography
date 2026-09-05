@@ -70,6 +70,7 @@ export interface Dictionary {
     intro: string;
     nameLabel: string;
     emailLabel: string;
+    phoneLabel: string;
     eventDateLabel: string;
     messageLabel: string;
     submit: string;

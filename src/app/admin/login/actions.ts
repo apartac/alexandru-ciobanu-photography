@@ -8,9 +8,11 @@ import {
   MAX_AGE_SECONDS,
   createSessionCookieValue,
 } from "@/lib/auth/session";
+import { checkRateLimit, getClientIdentifier } from "@/lib/rate-limit";
 
 export interface LoginState {
   status: "idle" | "error";
+  message?: string;
 }
 
 function passwordsMatch(input: string, expected: string): boolean {
@@ -24,6 +26,18 @@ export async function login(
   _prevState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  const ip = await getClientIdentifier();
+  const { allowed, retryAfterSeconds } = await checkRateLimit("login", ip, {
+    limit: 5,
+    windowSeconds: 300,
+  });
+  if (!allowed) {
+    return {
+      status: "error",
+      message: `Prea multe încercări. Încearcă din nou peste ${Math.ceil(retryAfterSeconds / 60)} minute.`,
+    };
+  }
+
   const password = String(formData.get("password") ?? "");
   const expected = process.env.ADMIN_PASSWORD;
 

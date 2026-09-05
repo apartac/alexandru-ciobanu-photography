@@ -10,6 +10,10 @@ vi.mock("@/lib/i18n/get-lang", () => ({
   getLang: async () => mockLang,
 }));
 
+vi.mock("next/headers", () => ({
+  headers: async () => ({ get: () => null }),
+}));
+
 import { submitContact } from "./actions";
 import { getDb } from "@/lib/db/get-db";
 
@@ -22,6 +26,7 @@ function formDataFrom(fields: Record<string, string>): FormData {
 const VALID_FIELDS = {
   name: "Ioana Popescu",
   email: "ioana@example.com",
+  phone: "0712345678",
   eventDate: "2026-06-01",
   message: "Vrem sa discutam despre nunta noastra.",
 };
@@ -31,6 +36,7 @@ beforeEach(async () => {
   mockLang = "ro";
   const db = await getDb();
   await db.collection("contacts").deleteMany({});
+  await db.collection("rateLimits").deleteMany({});
 });
 
 describe("submitContact", () => {
@@ -54,6 +60,7 @@ describe("submitContact", () => {
     const docs = await db.collection("contacts").find({}).toArray();
     expect(docs).toHaveLength(1);
     expect(docs[0].name).toBe(VALID_FIELDS.name);
+    expect(docs[0].phone).toBe(VALID_FIELDS.phone);
     expect(docs[0].locale).toBe("ro");
 
     expect(mockSendContactNotification).toHaveBeenCalledWith(
@@ -82,5 +89,17 @@ describe("submitContact", () => {
     expect(consoleError).toHaveBeenCalled();
 
     consoleError.mockRestore();
+  });
+
+  it("rate-limits after 5 submissions within the window", async () => {
+    for (let i = 0; i < 5; i++) {
+      await submitContact({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    }
+    const result = await submitContact({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    expect(result.status).toBe("error");
+    expect(result.message).toMatch(/Prea multe mesaje/);
+
+    const db = await getDb();
+    expect(await db.collection("contacts").countDocuments()).toBe(5);
   });
 });

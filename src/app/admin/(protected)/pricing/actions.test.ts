@@ -35,6 +35,7 @@ beforeEach(async () => {
   mockRevalidatePath.mockClear();
   const db = await getDb();
   await db.collection("pricingPackages").deleteMany({});
+  await db.collection("rateLimits").deleteMany({});
 });
 
 describe("savePricingPackage", () => {
@@ -132,5 +133,16 @@ describe("deletePricingPackage", () => {
     await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
     await expect(deletePricingPackage("garbage-id")).resolves.not.toThrow();
     expect(await getPricingPackages("foto")).toHaveLength(1);
+  });
+});
+
+describe("admin rate limiting", () => {
+  it("throttles savePricingPackage after 30 requests within the window", async () => {
+    for (let i = 0; i < 30; i++) {
+      await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    }
+    const result = await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    expect(result.status).toBe("error");
+    expect(result.message).toMatch(/Prea multe cereri/);
   });
 });

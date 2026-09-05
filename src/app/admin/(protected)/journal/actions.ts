@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { createArticle, updateArticle, deleteArticleById } from "@/lib/db/articles";
 import { uploadImageFile, UploadError } from "@/lib/uploads";
 import { ArticleSchema, parseBodyText } from "@/lib/validation/article";
+import { checkAdminRateLimit } from "@/lib/rate-limit";
 
 export interface ArticleFormState {
   status: "idle" | "success" | "error";
@@ -16,6 +17,10 @@ export async function saveArticle(
   formData: FormData,
 ): Promise<ArticleFormState> {
   await requireAdmin();
+  const { allowed, retryAfterSeconds } = await checkAdminRateLimit("journal");
+  if (!allowed) {
+    return { status: "error", message: `Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.` };
+  }
 
   const parsed = ArticleSchema.safeParse({
     title: formData.get("title"),
@@ -66,6 +71,8 @@ export async function saveArticle(
 
 export async function deleteArticle(id: string) {
   await requireAdmin();
+  const { allowed, retryAfterSeconds } = await checkAdminRateLimit("journal");
+  if (!allowed) throw new Error(`Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.`);
   await deleteArticleById(id);
   revalidatePath("/admin/journal");
   revalidatePath("/jurnal");

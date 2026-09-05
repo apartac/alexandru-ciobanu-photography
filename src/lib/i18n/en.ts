@@ -82,6 +82,7 @@ export const en: Dictionary = {
     intro: "Tell me the date and what the event is. I answer within two days.",
     nameLabel: "Names",
     emailLabel: "Email",
+    phoneLabel: "Phone",
     eventDateLabel: "Event date",
     messageLabel: "Where, and anything else",
     submit: "Send the message",

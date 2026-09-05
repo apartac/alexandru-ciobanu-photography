@@ -25,6 +25,11 @@ export function ContactForm({ labels }: { labels: Dictionary["contact"] }) {
       </label>
 
       <label className="flex flex-col gap-2.25">
+        <span className="eyebrow text-muted">{labels.phoneLabel}</span>
+        <input type="tel" name="phone" required className={fieldClass} />
+      </label>
+
+      <label className="flex flex-col gap-2.25">
         <span className="eyebrow text-muted">{labels.eventDateLabel}</span>
         <input type="date" name="eventDate" required className={fieldClass} />
       </label>
@@ -42,7 +47,7 @@ export function ContactForm({ labels }: { labels: Dictionary["contact"] }) {
         <span className="text-[13px] text-accent">{labels.thankYou}</span>
       )}
       {state.status === "error" && (
-        <span className="text-[13px] text-red-400">{labels.error}</span>
+        <span className="text-[13px] text-red-400">{state.message ?? labels.error}</span>
       )}
     </form>
   );

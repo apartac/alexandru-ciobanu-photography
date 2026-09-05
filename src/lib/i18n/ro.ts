@@ -82,6 +82,7 @@ export const ro: Dictionary = {
     intro: "Spune-mi data și despre ce eveniment e vorba. Răspund în cel mult două zile.",
     nameLabel: "Nume",
     emailLabel: "Email",
+    phoneLabel: "Telefon",
     eventDateLabel: "Data evenimentului",
     messageLabel: "Unde, și orice altceva",
     submit: "Trimite mesajul",

@@ -16,6 +16,7 @@ function getTransport() {
 export interface ContactNotification {
   name: string;
   email: string;
+  phone: string;
   eventDate: string;
   message: string;
 }
@@ -33,6 +34,7 @@ export async function sendContactNotification(payload: ContactNotification) {
     text: [
       `Nume: ${payload.name}`,
       `Email: ${payload.email}`,
+      `Telefon: ${payload.phone}`,
       `Data eveniment: ${payload.eventDate}`,
       "",
       payload.message,

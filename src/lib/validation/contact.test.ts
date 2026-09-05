@@ -4,6 +4,7 @@ import { ContactSchema } from "./contact";
 const VALID = {
   name: "Ioana Popescu",
   email: "ioana@example.com",
+  phone: "0712345678",
   eventDate: "2026-06-01",
   message: "Vrem sa discutam despre nunta noastra.",
 };
@@ -28,6 +29,13 @@ describe("ContactSchema", () => {
     const withoutName: Partial<typeof VALID> = { ...VALID };
     delete withoutName.name;
     expect(ContactSchema.safeParse(withoutName).success).toBe(false);
+  });
+
+  it("rejects a missing or blank phone number", () => {
+    const withoutPhone: Partial<typeof VALID> = { ...VALID };
+    delete withoutPhone.phone;
+    expect(ContactSchema.safeParse(withoutPhone).success).toBe(false);
+    expect(ContactSchema.safeParse({ ...VALID, phone: "   " }).success).toBe(false);
   });
 
   it("rejects non-string values (e.g. a File from FormData.get on a missing field)", () => {
