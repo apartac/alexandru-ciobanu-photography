@@ -1,0 +1,48 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
+import type { Photo } from "@/lib/db/models";
+
+export function CrossfadeSlideshow({
+  images,
+  children,
+  intervalMs = 5200,
+}: {
+  images: Photo[];
+  children?: ReactNode;
+  intervalMs?: number;
+}) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (images.length < 2) return;
+    const id = setInterval(
+      () => setIndex((i) => (i + 1) % images.length),
+      intervalMs,
+    );
+    return () => clearInterval(id);
+  }, [images.length, intervalMs]);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      {images.map((image, i) => (
+        <div
+          key={image.publicId}
+          className="absolute inset-0 transition-opacity duration-1800 ease-in-out"
+          style={{ opacity: i === index ? 1 : 0 }}
+        >
+          <Image
+            src={image.secureUrl}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            preload={i === 0}
+          />
+        </div>
+      ))}
+      {children}
+    </div>
+  );
+}

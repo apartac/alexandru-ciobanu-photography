@@ -1,24 +1,24 @@
 import { MongoClient } from "mongodb";
 
-const uri = process.env.MONGODB_URI;
-const options = {};
-
 declare global {
   var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-let clientPromise: Promise<MongoClient>;
-
-// Reuse the client across hot reloads in dev so each edit doesn't open a new connection.
-if (process.env.NODE_ENV === "development") {
-  if (!global._mongoClientPromise) {
-    if (!uri) throw new Error("Missing MONGODB_URI environment variable");
-    global._mongoClientPromise = new MongoClient(uri, options).connect();
-  }
-  clientPromise = global._mongoClientPromise;
-} else {
+function connect(): Promise<MongoClient> {
+  const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("Missing MONGODB_URI environment variable");
-  clientPromise = new MongoClient(uri, options).connect();
+  return new MongoClient(uri).connect();
 }
 
-export default clientPromise;
+// Connects lazily (on first call, not at module load) so importing this
+// module — including during `next build`'s page-data collection, which
+// evaluates route modules without executing them — never requires
+// MONGODB_URI to be set. Cached on `global` so repeated calls within the
+// same server instance (and across Next.js dev hot-reloads) reuse one
+// connection instead of opening a new one per request.
+export default function getMongoClient(): Promise<MongoClient> {
+  if (!global._mongoClientPromise) {
+    global._mongoClientPromise = connect();
+  }
+  return global._mongoClientPromise;
+}

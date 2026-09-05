@@ -34,7 +34,7 @@ Dark is the default theme; light is an override. Reproduce these exactly as CSS 
 
 ## 2. Typography
 
-- Fonts: **Roboto** (weights 200, 300, 400, 500) for everything except large section-title flourishes; **Dancing Script** (weights 500, 700) for the big cursive page-title overlay on non-home hero sections (e.g. "Despre", "Portofoliu", "Jurnal", "Foto"). Load via `next/font/google`, not a `<link>` tag.
+- Fonts: **Roboto** (weights 200, 300, 400, 500) for everything except large section-title flourishes; **Cormorant Garamond** (weights 300–500, italic) for the big page-title overlay on non-home hero sections via `AtmosphereHero` (e.g. "Despre", "Portofoliu", "Jurnal", "Foto" — italic serif, `font-display`, bottom-right aligned with a short one-line subtitle beneath it) — deliberately changed away from the mockup's Dancing Script cursive per user request, since it reads closer to the site's documentary/honest tone than a decorative handwriting font. **Dancing Script** (weights 500, 700, `font-script`) is still used for the gallery-detail page's own title (`/portofoliu/[slug]`, showing a couple's name), where a romantic cursive still fits. Load fonts via `next/font/google`, not a `<link>` tag.
 - Headings (`h1`/`h2`) are almost always **font-weight 200**, tight letter-spacing (`-0.01em` to `-0.02em`), fluid size via `clamp()` (e.g. `clamp(28px,3.2vw,44px)`) — never a bold heading.
 - Eyebrows/labels/nav (small caps-style tags, nav links, button labels, form field labels): **uppercase**, letter-spacing `0.2em`–`0.36em`, font-size 9.5–11px, font-weight 500. This is the site's one recurring "loud" text style — use it for anything label-like, nowhere else.
 - Body copy: font-weight 300, line-height 1.6–1.85, often with a `color: var(--muted)` or `var(--muted2)` secondary tier for less-important paragraphs.
@@ -59,14 +59,14 @@ Dark is the default theme; light is an override. Reproduce these exactly as CSS 
 ## 5. Content models (align MongoDB schemas to these shapes)
 
 - **Article / journal post**: `{ date, category, title, excerpt, body: string[] }` — `body` is an ordered array of paragraph strings, not a single blob or markdown/HTML.
-- **Gallery**: `{ title, meta, images[] }` where `meta` is formatted as `"<Category> · <Location>"` (e.g. `"Nuntă · Tămășeni"`).
+- **Gallery**: `{ slug, title, meta, images[] }` where `meta` is formatted as `"<Category> · <Location>"` (e.g. `"Nuntă · Tămășeni"`). `slug` is generated from `title.ro` and powers `/portofoliu/[slug]` — regenerate it whenever the title changes (same pattern as articles).
 - **Testimonial**: `{ text, author }`.
-- **Pricing package** (used identically on `/foto` and `/foto-video`, 3 tiers each): `{ name, description, features: string[], featured?: boolean }`. The middle tier is `featured` (highlighted background `--bg2`, accent-colored name, `outline:1px solid var(--accent)`).
+- **Pricing package** (used identically on `/foto` and `/foto-video`, 3 tiers each): `{ name, description, features: string[], featured?: boolean, price: string, showPrice: boolean }`. The middle tier is `featured` (highlighted background `--bg2`, accent-colored name, `outline:1px solid var(--accent)`). `price` is free-text (e.g. `"1.500 €"`) and only rendered when `showPrice` is true — the mockup never displayed a price at all, so this stays hidden by default; the admin panel toggles it per package.
 - **Process step** ("Cum lucrăm", 4 steps, identical content reused on both pricing pages): `{ step: "01".."04", title, description }` — steps are: Contact → Pachetul potrivit → Ziua evenimentului → Livrare.
 
 ## 6. Pages / routes implied by the mockup
 
-`/` (home), `/despre` (about), `/portofoliu` (work/galleries grid), `/foto` (photo-only pricing), `/foto-video` (photo+video pricing), `/jurnal` (journal list), `/jurnal/[slug]` (article), `/contact`. The footer also links to an `/admin` route — out of scope for this skill (see the separate `Admin Panel.dc.html` mockup for that).
+`/` (home), `/despre` (about), `/portofoliu` (work/galleries grid), `/portofoliu/[slug]` (single gallery — full-bleed cover hero with the gallery's own title in the Dancing Script accent font, then its full photo grid), `/foto` (photo-only pricing), `/foto-video` (photo+video pricing), `/jurnal` (journal list), `/jurnal/[slug]` (article), `/contact`. The footer also links to `/admin`, which is now a real working admin panel (see the separate `Admin Panel.dc.html` mockup for its own rules).
 
 ## 7. Voice & tone
 

@@ -1,0 +1,91 @@
+import type { Dictionary } from "./dictionary";
+
+export const ro: Dictionary = {
+  nav: {
+    home: "Acasă",
+    portfolio: "Portofoliu",
+    about: "Despre",
+    photo: "Foto",
+    photoVideo: "Foto Video",
+    journal: "Jurnal",
+    contact: "Contact",
+    logoTitle: "Alexandru Ciobanu",
+    logoSubtitle: "Fotografie de eveniment",
+    toggleLanguage: "Comută limba",
+    toggleTheme: "Comută tema",
+    menu: "Meniu",
+  },
+  footer: {
+    tagline:
+      "Fotografie de eveniment, cu bază în Tămășeni, Neamț — disponibil oriunde se întâmplă momentul.",
+    navigate: "Navigare",
+    contact: "Contact",
+    follow: "Urmărește",
+    address: "Tămășeni, județul Neamț",
+  },
+  home: {
+    heroTitleLines: ["Momente reale,", "prinse din mers"],
+    intro:
+      "Un eveniment e o seară, câteva ore — și sute de momente care nu se repetă. Stau aproape, nu întrerup și fotografiez ce se întâmplă deja: o privire, lumina de pe scenă, o strângere de mână, oamenii care au venit special pentru asta.",
+    allGalleries: "Toate galeriile",
+    packagesEyebrow: "Pachete",
+    packagesTitle: "Foto sau foto + video — alege ce ți se potrivește",
+    photoPackageDescription:
+      "Acoperire foto completă a evenimentului, pentru cei care vor să păstreze fiecare moment în imagini.",
+    photoVideoPackageDescription:
+      "Foto și video împreună, pentru o poveste completă a zilei tale, din unghiuri diferite.",
+    viewPackages: "Vezi pachetele",
+  },
+  about: {
+    heroSubtitle: "Fotograf de evenimente · din 2014",
+    heroBandTitle: "Fotografii oneste, făcute să reziste timpului.",
+    heroBandLine1: "O echipă",
+    heroBandLine2: "cu o pasiune pentru fotografia de eveniment",
+    forMoreThan: "De peste",
+    years: "ani",
+    photographEvents: "fotografiez evenimentele pe care oamenii și le amintesc",
+    capturingTitle: "Captez momentul",
+    capturingParagraph1:
+      "Fotografia de eveniment nu e despre o singură poză bine expusă, ci despre o serie de imagini care povestesc întreaga zi. Caut echilibrul între ce se întâmplă de la sine și lumina care îl pune în valoare.",
+    capturingParagraph2:
+      "Prefer stilul documentar: fotografiez de la distanță, fără să regizez, lăsând oamenii să fie ei înșiși. Când e nevoie, mă implic pentru a găsi lumina și cadrul potrivit, mereu cu grijă să păstrez personalitatea fiecăruia.",
+    capturingParagraph3:
+      "Am început cu un aparat împrumutat, la nunta unui văr, și am rămas prins de acel fel de a privi lucrurile. Ce caut nu s-a schimbat de atunci: momentul de dinaintea pozei, lumina care schimbă tot, oamenii care nu mă observă.",
+    forCouples: "Pentru cupluri care prețuiesc prezența, frumusețea și sensul.",
+    honestImages:
+      "Fac imagini care se simt sincere în momentul lor și la fel de puternice și peste ani.",
+    bioParagraph:
+      "Fotografiez evenimente în Neamț și în toată țara, mereu în căutarea momentului de dinaintea pozei — o privire, lumina de pe scenă, o strângere de mână, oamenii care au venit special pentru asta. Fiecare cuplu și fiecare eveniment e diferit, și la fel sunt și imaginile pe care le fac; nu vreau să dau nimănui o copie a zilei altcuiva.",
+    goodFitTitle: "Suntem potriviți?",
+    goodFitParagraph:
+      "Lucrez cu miri și organizatori care vor fotografii oneste — momente care rămân adevărate și peste ani, nu doar o poză bine luminată.",
+    startConversation: "Hai să vorbim",
+  },
+  work: {
+    heroSubtitle: "01 — Lucrări alese",
+    loadMore: "Încarcă mai multe",
+    backToPortfolio: "Înapoi la portofoliu",
+  },
+  journal: {
+    heroSubtitle: "Sfaturi și povești din spatele camerei.",
+  },
+  article: {
+    backToJournal: "Înapoi la jurnal",
+    checkAvailability: "Verifică disponibilitatea",
+  },
+  pricing: {
+    cta: "Întreabă despre acest pachet",
+  },
+  contact: {
+    title: "Hai să vorbim despre evenimentul tău",
+    intro: "Spune-mi data și despre ce eveniment e vorba. Răspund în cel mult două zile.",
+    nameLabel: "Nume",
+    emailLabel: "Email",
+    eventDateLabel: "Data evenimentului",
+    messageLabel: "Unde, și orice altceva",
+    submit: "Trimite mesajul",
+    submitting: "Se trimite...",
+    thankYou: "Mulțumesc — răspund în scurt timp.",
+    error: "A apărut o eroare. Verifică datele și încearcă din nou.",
+  },
+};

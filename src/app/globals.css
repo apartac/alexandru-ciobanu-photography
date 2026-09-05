@@ -1,26 +1,127 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: oklch(0.145 0 0);
+  --bg2: oklch(0.205 0 0);
+  --fg: oklch(0.985 0 0);
+  --muted: oklch(0.708 0 0);
+  --muted2: oklch(0.85 0 0);
+  --border: oklch(1 0 0 / 0.12);
+  --border2: oklch(1 0 0 / 0.14);
+  --border3: oklch(1 0 0 / 0.18);
+  --border4: oklch(1 0 0 / 0.2);
+  --accent: oklch(0.75 0.02 75);
+}
+
+:root[data-theme="light"] {
+  --bg: oklch(0.985 0 0);
+  --bg2: oklch(0.94 0 0);
+  --fg: oklch(0.145 0 0);
+  --muted: oklch(0.45 0 0);
+  --muted2: oklch(0.32 0 0);
+  --border: oklch(0 0 0 / 0.1);
+  --border2: oklch(0 0 0 / 0.13);
+  --border3: oklch(0 0 0 / 0.16);
+  --border4: oklch(0 0 0 / 0.22);
+  --accent: oklch(0.4 0.02 75);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-muted2: var(--muted2);
+  --color-border: var(--border);
+  --color-border2: var(--border2);
+  --color-border3: var(--border3);
+  --color-border4: var(--border4);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-roboto);
+  --font-script: var(--font-dancing-script);
+  --font-display: var(--font-cormorant);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * These are plain resets, but they must live in @layer base — Tailwind's
+ * utility classes live in @layer utilities, and per the CSS cascade layers
+ * spec, unlayered rules always beat layered ones regardless of specificity.
+ * Left unlayered, a bare `a { color }` here would override any `text-*`
+ * utility applied to a link anywhere in the app (this bit the admin panel,
+ * whose sidebar/login links are <a> tags styled with plain Tailwind grays).
+ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility eyebrow {
+  @apply text-[10.5px] font-medium uppercase tracking-[0.24em] whitespace-nowrap;
+}
+
+@layer components {
+  .btn-solid {
+    @apply eyebrow rounded-full bg-accent px-[30px] py-[15px] text-bg;
+  }
+
+  .btn-outline {
+    @apply eyebrow rounded-full border border-border3 bg-transparent px-[34px] py-[14px] text-fg;
+  }
+
+  .text-link {
+    @apply eyebrow border-b border-accent pb-[5px];
+  }
+
+  .text-link-muted {
+    @apply eyebrow border-b border-border3 pb-[5px] text-muted;
+  }
+}
+
+/*
+ * Only hide the native cursor on desktop with a real pointer (mouse/
+ * trackpad) — matches the JS mount check in CustomCursor so mobile/tablet
+ * never lose their native cursor even if `pointer: fine` matches.
+ */
+@media (pointer: fine) and (min-width: 1024px) {
+  .site-cursor-active,
+  .site-cursor-active * {
+    cursor: none;
+  }
 }
