@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto, Dancing_Script, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getPhotoPool } from "@/lib/db/photos";
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {NO_FLASH_THEME_SCRIPT}
         </Script>
         {children}
+        <Analytics />
       </body>
     </html>
   );
