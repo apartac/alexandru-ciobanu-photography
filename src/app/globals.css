@@ -92,6 +92,84 @@
   }
 }
 
+/*
+ * First-visit intro loader (src/components/intro/intro-loader.tsx). Only the
+ * static framing lives here — every animated value is written by that
+ * component's rAF loop, because the design multiplies overlapping eased
+ * segments in a way keyframes would flatten.
+ *
+ * Note there is no "hidden by default" state and no attribute gating it: the
+ * overlay is opaque the moment it is parsed, with no JavaScript involved.
+ * That is deliberate. Whether the loader runs at all is decided on the server
+ * (src/app/(site)/page.tsx renders it only when the session cookie is
+ * absent), because in the App Router nothing in the React tree — not
+ * next/script's "beforeInteractive", not a raw inline <script> — executes
+ * before first paint; both are serialised into Next's self.__next_s queue and
+ * wait for the client runtime. An overlay switched on from there arrives
+ * after the page has already painted, which is worse than showing none.
+ */
+:root .intro-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /*
+   * The design canvas used z-index 60, ample in a standalone mockup but under
+   * this site's real chrome — the nav is z-100 and the mobile menu button
+   * z-210. Raised to clear both, while staying below the custom cursor and
+   * lightbox (999999) so the cursor still draws on top.
+   */
+  z-index: 9000;
+  /*
+   * Fail-safe, not choreography, and it doubles as the ceiling on how long
+   * anyone can be held at a dark screen. The overlay has to be opaque from
+   * parse for the cover to work at all, which means on a slow connection it
+   * is up before the bundle that animates it exists — so this reveals the
+   * page on its own after 1.4s and is done by 2s. The component clears it on
+   * mount and takes over; if it mounts too late to do that cleanly it stands
+   * down instead (see INTRO_ABANDON_MS in intro-loader.tsx), so the page is
+   * never re-covered after having been revealed.
+   */
+  animation: introFailSafe 2s linear forwards;
+}
+
+@keyframes introFailSafe {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/*
+ * Handled in CSS rather than in the component so it applies at first paint
+ * rather than at hydration — the point of the whole arrangement above.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root .intro-overlay {
+    display: none;
+  }
+}
+
+:root .intro-flash {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 1) 0%,
+    rgb(255 255 255 / 0.98) 42%,
+    rgb(255 255 255 / 0) 72%
+  );
+  filter: blur(2px);
+}
+
 @utility eyebrow {
   @apply text-[10.5px] font-medium uppercase tracking-[0.24em] whitespace-nowrap;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getPhotoPool } from "@/lib/db/photos";
@@ -8,6 +9,8 @@ import { HomeHero } from "@/components/hero/home-hero";
 import { PhotoMosaic } from "@/components/home/photo-mosaic";
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { IntroLoader } from "@/components/intro/intro-loader";
+import { INTRO_COOKIE } from "@/components/intro/intro-cookie";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -33,13 +36,21 @@ export default async function HomePage() {
   const lang = await getLang();
   const dict = getDictionary(lang);
   const t = dict.home;
-  const [pool, testimonials] = await Promise.all([
+  const [pool, testimonials, cookieStore] = await Promise.all([
     getPhotoPool(),
     getTestimonials("home"),
+    cookies(),
   ]);
+  // Deciding here rather than in the browser is what keeps the loader from
+  // arriving after the page it's meant to cover: no cookie means the overlay
+  // ships inside the HTML and is opaque from the first paint, and a returning
+  // visitor gets no overlay markup at all. The loader sets the cookie itself.
+  const showIntro = !cookieStore.has(INTRO_COOKIE);
 
   return (
     <>
+      {showIntro && <IntroLoader />}
+
       <HomeHero images={pool.slice(0, 3)} alt={dict.seo.altFallback} titleLines={t.heroTitleLines} />
 
       <div className="relative z-1 bg-bg">
