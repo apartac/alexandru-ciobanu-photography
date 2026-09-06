@@ -51,10 +51,10 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             contact@alexandruciobanu.ro
           </a>
           <a
-            href="tel:+40700000000"
+            href="tel:+40736864192"
             className="self-start border-b border-border4 pb-2 text-lg font-light"
           >
-            +40 700 000 000
+            +40 736 864 192
           </a>
           <span className="text-xs tracking-[0.2em] text-muted uppercase">{t.address}</span>
         </div>

@@ -94,13 +94,15 @@ export function CustomCursor() {
     <>
       <div
         ref={dotRef}
-        className={`pointer-events-none fixed top-0 left-0 z-9999 h-1.5 w-1.5 rounded-full bg-accent transition-opacity duration-200 ${
+        style={{ position: "fixed", top: 0, left: 0, zIndex: 999999 }}
+        className={`pointer-events-none h-1.5 w-1.5 rounded-full bg-accent transition-opacity duration-200 ${
           isVisible ? "opacity-100" : "opacity-0"
         }`}
       />
       <div
         ref={ringRef}
-        className={`pointer-events-none fixed top-0 left-0 z-9999 rounded-full border border-accent transition-[width,height,background-color,opacity] duration-200 ease-out ${
+        style={{ position: "fixed", top: 0, left: 0, zIndex: 999999 }}
+        className={`pointer-events-none rounded-full border border-accent transition-[width,height,background-color,opacity] duration-200 ease-out ${
           isVisible ? "opacity-100" : "opacity-0"
         } ${isHovering ? "h-14 w-14 bg-accent/10" : "h-8 w-8 bg-transparent"}`}
       />

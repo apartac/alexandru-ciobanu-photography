@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect } from "react";
 import Image from "next/image";
+import { setLightboxOpen } from "./lightbox-visibility";
 
 export interface LightboxImage {
   src: string;
@@ -23,6 +24,13 @@ export function Lightbox({
   onNavigate: (nextIndex: number) => void;
 }) {
   const image = images[index];
+
+  // Other floating page UI (the WhatsApp button) reads this to hide itself
+  // — see lightbox-visibility.ts.
+  useEffect(() => {
+    setLightboxOpen(true);
+    return () => setLightboxOpen(false);
+  }, []);
 
   const goPrev = useCallback(() => {
     onNavigate((index - 1 + images.length) % images.length);
@@ -52,7 +60,19 @@ export function Lightbox({
   if (!image) return null;
 
   return (
-    <div className="fixed inset-0 z-9999 bg-black/95" onClick={onClose}>
+    // Position/inset/z-index as inline styles, not Tailwind utilities
+    // (fixed/inset-0/z-9999 etc.): this exact "must cover literally
+    // everything" guarantee kept failing on a real phone — the WhatsApp
+    // button showed through — even after clean rebuilds, because
+    // uncommon/arbitrary utility values (z-9999, top-24, sm:top-28...) are
+    // exactly the ones that repeatedly weren't landing there. Inline style
+    // is the browser's own CSS, immune to that, and a huge zIndex means
+    // this is guaranteed above literally anything else on the page.
+    <div
+      style={{ position: "fixed", inset: 0, zIndex: 999999 }}
+      className="bg-black/95"
+      onClick={onClose}
+    >
       <button
         type="button"
         onClick={(e) => {
@@ -60,7 +80,8 @@ export function Lightbox({
           onClose();
         }}
         aria-label="Închide"
-        className="absolute top-20 right-6 flex h-10 w-10 items-center justify-center rounded-full border-0 bg-black/40 text-2xl font-light text-white shadow-lg hover:bg-black/60"
+        style={{ position: "absolute", top: 80, right: 24, zIndex: 1 }}
+        className="flex h-10 w-10 items-center justify-center rounded-full border-0 bg-black/40 text-2xl font-light text-white shadow-lg hover:bg-black/60"
       >
         ×
       </button>
@@ -74,7 +95,20 @@ export function Lightbox({
               goPrev();
             }}
             aria-label="Fotografia anterioară"
-            className="absolute top-1/2 left-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/40 text-3xl font-light text-white shadow-lg hover:bg-black/60 sm:left-4"
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: 8,
+              transform: "translateY(-50%)",
+              zIndex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 56,
+              height: 56,
+              fontSize: 40,
+            }}
+            className="rounded-full border-0 bg-black/40 font-light text-white shadow-lg hover:bg-black/60"
           >
             ‹
           </button>
@@ -85,7 +119,20 @@ export function Lightbox({
               goNext();
             }}
             aria-label="Fotografia următoare"
-            className="absolute top-1/2 right-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-black/40 text-3xl font-light text-white shadow-lg hover:bg-black/60 sm:right-4"
+            style={{
+              position: "absolute",
+              top: "50%",
+              right: 8,
+              transform: "translateY(-50%)",
+              zIndex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 56,
+              height: 56,
+              fontSize: 40,
+            }}
+            className="rounded-full border-0 bg-black/40 font-light text-white shadow-lg hover:bg-black/60"
           >
             ›
           </button>
@@ -95,11 +142,14 @@ export function Lightbox({
       {/* No stopPropagation here — tapping anywhere that isn't one of the
           buttons above (including the letterboxed empty space around an
           object-contain photo, which is still part of this box) closes the
-          lightbox via the backdrop's onClick. Insets, not vh/vw: on real
-          mobile browsers the address bar resizing the visible viewport
-          makes vh units unreliable — edge insets always match the actual
-          visible area. */}
-      <div className="pointer-events-none absolute top-24 right-4 bottom-4 left-4 sm:top-28 sm:right-16 sm:bottom-16 sm:left-16">
+          lightbox via the backdrop's onClick. No explicit z-index here (0,
+          i.e. below the buttons' z-index: 1) — without that, this being
+          *after* the buttons in the DOM would paint it on top of them,
+          covering the X/arrows whenever the photo happens to reach that
+          corner of the screen. */}
+      <div
+        style={{ position: "absolute", top: 96, right: 16, bottom: 16, left: 16, pointerEvents: "none" }}
+      >
         <Image src={image.src} alt={image.alt} fill sizes="100vw" className="object-contain" />
       </div>
     </div>
