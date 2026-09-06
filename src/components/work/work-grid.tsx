@@ -23,7 +23,7 @@ export function WorkGrid({ galleries, lang }: { galleries: Gallery[]; lang: Lang
                   alt={buildGalleryImageAlt(gallery, lang)}
                   fill
                   sizes="(min-width: 1024px) 33vw, 50vw"
-                  className="object-cover transition-transform duration-500 ease-out pointer-fine:hover:scale-[1.04]"
+                  className="object-contain transition-transform duration-500 ease-out pointer-fine:hover:scale-[1.04]"
                 />
               )}
               <div className="pointer-events-none absolute bottom-5 left-5">

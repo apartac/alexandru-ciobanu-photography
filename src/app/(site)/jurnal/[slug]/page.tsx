@@ -76,7 +76,7 @@ export default async function ArticlePage({
           alt={buildArticleImageAlt(article)}
           fill
           sizes="100vw"
-          className="object-cover"
+          className="object-contain"
         />
         <div
           className="pointer-events-none absolute inset-0"

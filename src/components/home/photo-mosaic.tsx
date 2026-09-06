@@ -1,6 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import { getHeightVariant, type HeightVariant } from "@/lib/masonry";
 import type { Photo } from "@/lib/db/models";
+import { Lightbox } from "@/components/lightbox/lightbox";
 
 const HEIGHT_CLASSES: Record<HeightVariant, string> = {
   short: "h-32 sm:h-40 lg:h-70",
@@ -9,23 +13,43 @@ const HEIGHT_CLASSES: Record<HeightVariant, string> = {
 };
 
 export function PhotoMosaic({ photos, alt }: { photos: Photo[]; alt: string }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
   return (
-    <div className="columns-2 gap-1 sm:columns-3 lg:columns-4">
-      {photos.map((photo, i) => (
-        <div
-          key={photo.publicId}
-          className={`mb-1 overflow-hidden break-inside-avoid ${HEIGHT_CLASSES[getHeightVariant(i)]}`}
-        >
-          <Image
-            src={photo.secureUrl}
-            alt={alt}
-            width={photo.width}
-            height={photo.height}
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out pointer-fine:hover:scale-[1.06]"
-          />
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="columns-2 gap-1 sm:columns-3 lg:columns-4">
+        {photos.map((photo, i) => (
+          <div
+            key={photo.publicId}
+            className={`mb-1 overflow-hidden break-inside-avoid ${HEIGHT_CLASSES[getHeightVariant(i)]}`}
+          >
+            <button
+              type="button"
+              onClick={() => setOpenIndex(i)}
+              aria-label={alt}
+              className="block h-full w-full cursor-pointer border-0 bg-transparent p-0"
+            >
+              <Image
+                src={photo.secureUrl}
+                alt={alt}
+                width={photo.width}
+                height={photo.height}
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                className="h-full w-full object-contain transition-transform duration-500 ease-out pointer-fine:hover:scale-[1.06]"
+              />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {openIndex !== null && (
+        <Lightbox
+          images={photos.map((photo) => ({ src: photo.secureUrl, alt }))}
+          index={openIndex}
+          onClose={() => setOpenIndex(null)}
+          onNavigate={setOpenIndex}
+        />
+      )}
+    </>
   );
 }

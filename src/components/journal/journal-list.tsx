@@ -44,7 +44,7 @@ export function JournalList({ articles }: { articles: Article[] }) {
               alt={buildArticleImageAlt(article)}
               width={article.coverImage.width}
               height={article.coverImage.height}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           </div>
         </Link>

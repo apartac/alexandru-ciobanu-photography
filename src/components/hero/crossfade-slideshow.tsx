@@ -39,7 +39,7 @@ export function CrossfadeSlideshow({
             alt={alt}
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-contain"
             preload={i === 0}
           />
         </div>

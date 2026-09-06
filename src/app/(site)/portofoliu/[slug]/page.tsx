@@ -7,6 +7,7 @@ import { getLang } from "@/lib/i18n/get-lang";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getGalleryBySlug } from "@/lib/db/galleries";
 import { JsonLd } from "@/components/seo/json-ld";
+import { GalleryPhotoGrid } from "@/components/work/gallery-photo-grid";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildGalleryMetaDescription } from "@/lib/seo/description";
 import { buildGalleryImageAlt } from "@/lib/seo/alt-text";
@@ -70,7 +71,7 @@ export default async function GalleryPage({
             alt={buildGalleryImageAlt(gallery, lang)}
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-contain"
             preload
           />
         )}
@@ -93,19 +94,10 @@ export default async function GalleryPage({
       </div>
 
       <div className="bg-bg px-6 py-16 lg:px-10 lg:py-20">
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-          {gallery.images.map((image, index) => (
-            <div key={image.publicId} className="relative aspect-[4/5] overflow-hidden">
-              <Image
-                src={image.secureUrl}
-                alt={buildGalleryImageAlt(gallery, lang, index)}
-                fill
-                sizes="(min-width: 1024px) 33vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
-        </div>
+        <GalleryPhotoGrid
+          images={gallery.images}
+          alts={gallery.images.map((_, index) => buildGalleryImageAlt(gallery, lang, index))}
+        />
 
         <div className="mt-14 flex justify-center">
           <Link href="/portofoliu" className="text-link">

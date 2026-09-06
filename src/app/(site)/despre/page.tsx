@@ -102,7 +102,7 @@ export default async function AboutPage() {
                   width={portrait.width}
                   height={portrait.height}
                   sizes="(min-width: 1024px) 32vw, 100vw"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               </div>
             )}
