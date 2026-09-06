@@ -40,10 +40,10 @@ export default async function ContactPage() {
           </p>
           <div className="mt-2 flex flex-col gap-4.5">
             <a
-              href="mailto:contact@alexandruciobanu.ro"
+              href="mailto:alexandruciobanuphotography@gmail.com"
               className="self-start border-b border-border4 pb-2 text-lg font-light"
             >
-              contact@alexandruciobanu.ro
+              alexandruciobanuphotography@gmail.com
             </a>
             <a
               href="tel:+40736864192"

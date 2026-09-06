@@ -14,7 +14,7 @@ const BUSINESS_JSON_LD = {
   image: PHOTOGRAPHER_PORTRAIT.secureUrl,
   url: getSiteUrl(),
   telephone: "+40736864192",
-  email: "contact@alexandruciobanu.ro",
+  email: "alexandruciobanuphotography@gmail.com",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Tămășeni",
@@ -22,6 +22,10 @@ const BUSINESS_JSON_LD = {
     addressCountry: "RO",
   },
   areaServed: "RO",
+  sameAs: [
+    "https://www.instagram.com/alexandruciobanuphotography/",
+    "https://www.facebook.com/alexandruciobanuphotography",
+  ],
 };
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {

@@ -10,7 +10,10 @@ const NAV_LINKS = [
   { href: "/jurnal", key: "journal" },
 ] as const;
 
-const SOCIAL_LINKS = ["Instagram", "Facebook", "Pinterest"];
+const SOCIAL_LINKS = [
+  { label: "Instagram", href: "https://www.instagram.com/alexandruciobanuphotography/" },
+  { label: "Facebook", href: "https://www.facebook.com/alexandruciobanuphotography" },
+];
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const dict = getDictionary(lang);
@@ -45,10 +48,10 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         <div className="flex flex-col gap-4">
           <span className="eyebrow text-muted">{t.contact}</span>
           <a
-            href="mailto:contact@alexandruciobanu.ro"
+            href="mailto:alexandruciobanuphotography@gmail.com"
             className="self-start border-b border-border4 pb-2 text-lg font-light"
           >
-            contact@alexandruciobanu.ro
+            alexandruciobanuphotography@gmail.com
           </a>
           <a
             href="tel:+40736864192"
@@ -61,8 +64,14 @@ export function SiteFooter({ lang }: { lang: Lang }) {
 
         <div className="flex flex-col gap-4">
           <span className="eyebrow text-muted">{t.follow}</span>
-          {SOCIAL_LINKS.map((label) => (
-            <a key={label} href="#" className="text-base font-light">
+          {SOCIAL_LINKS.map(({ label, href }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-base font-light"
+            >
               {label}
             </a>
           ))}
