@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { getLang } from "@/lib/i18n/get-lang";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getPhotoPool } from "@/lib/db/photos";
+import { content as dict } from "@/lib/content";
+import { getSlotPhotos } from "@/lib/db/photos";
 import { getTestimonials } from "@/lib/db/testimonials";
 import { HomeHero } from "@/components/hero/home-hero";
 import { PhotoMosaic } from "@/components/home/photo-mosaic";
@@ -13,12 +12,9 @@ import { IntroLoader } from "@/components/intro/intro-loader";
 import { INTRO_COOKIE } from "@/components/intro/intro-cookie";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
-  const pool = await getPhotoPool();
-  const heroPhoto = pool[0];
+  const heroPhotos = await getSlotPhotos("hero-home");
+  const heroPhoto = heroPhotos[0];
   return buildPageMetadata({
-    lang,
     path: "/",
     description: dict.seo.home.description,
     image: heroPhoto
@@ -33,11 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
   const t = dict.home;
-  const [pool, testimonials, cookieStore] = await Promise.all([
-    getPhotoPool(),
+  const [heroPhotos, mosaicPhotos, testimonials, cookieStore] = await Promise.all([
+    getSlotPhotos("hero-home"),
+    getSlotPhotos("mosaic-home"),
     getTestimonials("home"),
     cookies(),
   ]);
@@ -51,7 +46,7 @@ export default async function HomePage() {
     <>
       {showIntro && <IntroLoader />}
 
-      <HomeHero images={pool.slice(0, 3)} alt={dict.seo.altFallback} titleLines={t.heroTitleLines} />
+      <HomeHero images={heroPhotos} alt={dict.seo.altFallback} titleLines={t.heroTitleLines} />
 
       <div className="relative z-1 bg-bg">
         <section className="mx-auto max-w-245 px-6 py-27.5 lg:px-10">
@@ -69,7 +64,7 @@ export default async function HomePage() {
         </section>
 
         <section className="relative pb-10 sm:px-10">
-          <PhotoMosaic photos={pool} alt={dict.seo.altFallback} />
+          <PhotoMosaic photos={mosaicPhotos} alt={dict.seo.altFallback} />
           <div className="flex justify-center pt-10">
             <Link href="/portofoliu" className="eyebrow">
               {t.allGalleries}

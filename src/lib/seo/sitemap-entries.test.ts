@@ -10,6 +10,7 @@ describe("buildSitemapEntries", () => {
     expect(urls).toEqual([
       `${SITE_URL}/`,
       `${SITE_URL}/portofoliu`,
+      `${SITE_URL}/portofoliu-video`,
       `${SITE_URL}/jurnal`,
       `${SITE_URL}/despre`,
       `${SITE_URL}/foto`,
@@ -55,6 +56,6 @@ describe("buildSitemapEntries", () => {
       },
       SITE_URL,
     );
-    expect(result).toHaveLength(7 + 3 + 1);
+    expect(result).toHaveLength(8 + 3 + 1);
   });
 });

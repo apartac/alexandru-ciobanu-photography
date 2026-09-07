@@ -1,6 +1,7 @@
+import { ObjectId } from "mongodb";
 import { getDb } from "./get-db";
-import { toObjectId } from "./object-id";
-import type { PricingCategory, PricingPackage } from "./models";
+import type { PricingCategory, PricingPackage, PricingFeatureRow } from "./models";
+import type { PricingCategoryMatrixInput } from "@/lib/validation/pricing";
 
 export async function getPricingPackages(
   category: PricingCategory,
@@ -20,38 +21,51 @@ export async function getAllPricingPackages(): Promise<PricingPackage[]> {
     .toArray();
 }
 
-export interface PricingPackageInput {
-  category: PricingCategory;
-  name: string;
-  description: string;
-  features: string[];
-  featured: boolean;
-  price: string;
-  showPrice: boolean;
+export async function getPricingFeatureRows(
+  category: PricingCategory,
+): Promise<PricingFeatureRow[]> {
+  const db = await getDb();
+  return db
+    .collection<PricingFeatureRow>("pricingFeatureRows")
+    .find({ category }, { sort: { order: 1 } })
+    .toArray();
 }
 
-export async function createPricingPackage(input: PricingPackageInput): Promise<void> {
+// Rows and packages for one category are edited together as a single
+// comparative matrix and saved as a whole: existing rows/packages for that
+// category are wiped and replaced with what was submitted. Not a Mongo
+// transaction — nothing in this codebase uses multi-document transactions —
+// so there is a brief window where the category has no rows/packages; an
+// acceptable trade-off for a single-admin, low-traffic tool.
+export async function replacePricingCategory(input: PricingCategoryMatrixInput): Promise<void> {
   const db = await getDb();
-  const count = await db.collection("pricingPackages").countDocuments({ category: input.category });
-  await db.collection<Omit<PricingPackage, "_id">>("pricingPackages").insertOne({
-    ...input,
-    order: count,
+
+  const rowIdByClientId = new Map<string, ObjectId>();
+  const rowDocs = input.rows.map((row, index) => {
+    const _id = new ObjectId();
+    rowIdByClientId.set(row.clientId, _id);
+    return { _id, category: input.category, order: index, label: row.label };
   });
-}
 
-export async function updatePricingPackage(
-  id: string,
-  input: PricingPackageInput,
-): Promise<void> {
-  const _id = toObjectId(id);
-  if (!_id) return;
-  const db = await getDb();
-  await db.collection<PricingPackage>("pricingPackages").updateOne({ _id }, { $set: input });
-}
+  const packageDocs = input.packages.map((pkg, index) => ({
+    _id: new ObjectId(),
+    category: input.category,
+    order: index,
+    name: pkg.name,
+    description: pkg.description,
+    price: pkg.price,
+    showPrice: pkg.showPrice,
+    featured: pkg.featured,
+    features: pkg.features
+      .map((f) => {
+        const rowId = rowIdByClientId.get(f.rowClientId);
+        return rowId ? { rowId, note: f.note } : null;
+      })
+      .filter((f): f is { rowId: ObjectId; note: string | undefined } => f !== null),
+  }));
 
-export async function deletePricingPackageById(id: string): Promise<void> {
-  const _id = toObjectId(id);
-  if (!_id) return;
-  const db = await getDb();
-  await db.collection("pricingPackages").deleteOne({ _id });
+  await db.collection("pricingFeatureRows").deleteMany({ category: input.category });
+  await db.collection("pricingPackages").deleteMany({ category: input.category });
+  if (rowDocs.length) await db.collection("pricingFeatureRows").insertMany(rowDocs);
+  if (packageDocs.length) await db.collection("pricingPackages").insertMany(packageDocs);
 }

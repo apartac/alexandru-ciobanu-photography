@@ -2,14 +2,14 @@
 
 import { useActionState } from "react";
 import { submitContact, type ContactFormState } from "@/app/(site)/contact/actions";
-import type { Dictionary } from "@/lib/i18n/dictionaries";
+import type { SiteContent } from "@/lib/content";
 
 const initialState: ContactFormState = { status: "idle" };
 
 const fieldClass =
   "border-0 border-b border-border4 bg-transparent py-2.5 text-base font-light text-fg outline-none";
 
-export function ContactForm({ labels }: { labels: Dictionary["contact"] }) {
+export function ContactForm({ labels }: { labels: SiteContent["contact"] }) {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
 
   return (

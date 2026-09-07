@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { getLang } from "@/lib/i18n/get-lang";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getPhotoPool } from "@/lib/db/photos";
+import { content as dict } from "@/lib/content";
+import { getSlotPhotos } from "@/lib/db/photos";
 import { getGalleries } from "@/lib/db/galleries";
 import { getTestimonials } from "@/lib/db/testimonials";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
@@ -9,10 +8,7 @@ import { WorkGrid } from "@/components/work/work-grid";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
   return buildPageMetadata({
-    lang,
     path: "/portofoliu",
     title: dict.nav.portfolio,
     description: dict.seo.portfolio.description,
@@ -20,10 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function WorkPage() {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
-  const [pool, galleries, closingQuotes] = await Promise.all([
-    getPhotoPool(),
+  const [heroPhotos, galleries, closingQuotes] = await Promise.all([
+    getSlotPhotos("hero-portfolio"),
     getGalleries(),
     getTestimonials("work"),
   ]);
@@ -32,7 +26,7 @@ export default async function WorkPage() {
   return (
     <>
       <AtmosphereHero
-        images={pool.slice(6, 9)}
+        images={heroPhotos}
         alt={dict.seo.altFallback}
         title={dict.nav.portfolio}
         subtitle={dict.work.heroSubtitle}
@@ -41,7 +35,7 @@ export default async function WorkPage() {
       <div className="relative z-1 bg-bg">
         <section className="pt-14 pb-20 lg:pt-20 lg:pb-30">
           <div className="px-6 lg:px-10">
-            <WorkGrid galleries={galleries} lang={lang} />
+            <WorkGrid galleries={galleries} />
           </div>
           {galleries.length > 6 && (
             <div className="mt-16 text-center">

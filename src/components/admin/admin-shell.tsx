@@ -6,8 +6,8 @@ import { TopnavTitle } from "./topnav-title";
 
 export function AdminShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-screen bg-neutral-50 text-neutral-900">
-      <aside className="flex h-screen w-60 flex-shrink-0 flex-col overflow-auto border-r border-neutral-200 bg-white p-2">
+    <div className="fixed inset-0 flex overflow-hidden bg-neutral-50 text-neutral-900">
+      <aside className="flex h-full w-60 flex-shrink-0 flex-col overflow-auto border-r border-neutral-200 bg-white p-2">
         <div className="flex items-center gap-2.5 px-2 pt-2 pb-5">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 font-script text-base text-white">
             A
@@ -36,14 +36,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex flex-shrink-0 items-center gap-4 border-b border-neutral-200 bg-white px-6 py-3.5">
           <TopnavTitle />
           <Link href="/" className="text-[13px] text-neutral-500 hover:underline">
             Vezi site-ul →
           </Link>
         </div>
-        <div className="flex-1 overflow-auto px-10 py-8">{children}</div>
+        <div className="min-h-0 flex-1 overflow-auto px-10 py-8">{children}</div>
       </div>
     </div>
   );

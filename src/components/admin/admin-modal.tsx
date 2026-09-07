@@ -20,10 +20,13 @@ export function AdminModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex w-full max-w-lg flex-col gap-4 rounded-lg bg-white p-7 shadow-lg">
-        <div className="text-base font-semibold text-neutral-900">{title}</div>
-        {children}
-        <div className="mt-2 flex justify-end gap-2.5">{footer}</div>
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-lg bg-white shadow-lg">
+        <div className="px-7 pt-7 text-base font-semibold text-neutral-900">{title}</div>
+        {/* Only this middle section scrolls — title and footer (with the
+            Salvează/Anulează buttons) stay put so long content never pushes
+            them off-screen. */}
+        <div className="mt-4 flex flex-col gap-4 overflow-y-auto px-7">{children}</div>
+        <div className="mt-4 flex justify-end gap-2.5 px-7 pb-7">{footer}</div>
       </div>
     </div>
   );

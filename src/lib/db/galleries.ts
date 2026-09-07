@@ -24,8 +24,8 @@ export async function getGalleryBySlug(slug: string): Promise<Gallery | null> {
 }
 
 export interface GalleryInput {
-  title: { ro: string; en: string };
-  category: { ro: string; en: string };
+  title: string;
+  category: string;
   location: string;
 }
 
@@ -34,7 +34,7 @@ export async function createGallery(input: GalleryInput): Promise<void> {
   const count = await db.collection("galleries").countDocuments();
   await db.collection<Omit<Gallery, "_id">>("galleries").insertOne({
     ...input,
-    slug: slugify(input.title.ro),
+    slug: slugify(input.title),
     order: count,
     images: [],
   });
@@ -46,7 +46,7 @@ export async function updateGallery(id: string, input: GalleryInput): Promise<vo
   const db = await getDb();
   await db
     .collection<Gallery>("galleries")
-    .updateOne({ _id }, { $set: { ...input, slug: slugify(input.title.ro) } });
+    .updateOne({ _id }, { $set: { ...input, slug: slugify(input.title) } });
 }
 
 export async function deleteGalleryById(id: string): Promise<void> {

@@ -12,136 +12,111 @@ vi.mock("next/cache", () => ({
   revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args),
 }));
 
-import { savePricingPackage, deletePricingPackage } from "./actions";
-import { getPricingPackages, getAllPricingPackages } from "@/lib/db/pricing";
+import { savePricingCategory } from "./actions";
+import { getPricingPackages, getPricingFeatureRows, getAllPricingPackages } from "@/lib/db/pricing";
 import { getDb } from "@/lib/db/get-db";
+import type { PricingCategoryMatrixInput } from "@/lib/validation/pricing";
 
-function formDataFrom(fields: Record<string, string>): FormData {
+const VALID_MATRIX: PricingCategoryMatrixInput = {
+  category: "foto",
+  rows: [
+    { clientId: "row-1", label: "Un fotograf" },
+    { clientId: "row-2", label: "Fotografii nelimitat" },
+  ],
+  packages: [
+    {
+      clientId: "pkg-1",
+      name: "Pachetul Foto Top",
+      description: "Cel mai vandut pachet foto.",
+      price: "1.500 €",
+      showPrice: false,
+      featured: true,
+      features: [{ rowClientId: "row-1" }, { rowClientId: "row-2", note: "minim 1300" }],
+    },
+  ],
+};
+
+function formDataWithPayload(payload: unknown): FormData {
   const fd = new FormData();
-  for (const [key, value] of Object.entries(fields)) fd.set(key, value);
+  fd.set("payload", JSON.stringify(payload));
   return fd;
 }
-
-const VALID_FIELDS = {
-  category: "foto",
-  name: "Pachetul Foto Top",
-  description: "Cel mai vandut pachet foto.",
-  featuresText: "Un fotograf\nGalerie on-line",
-  price: "1.500 €",
-};
 
 beforeEach(async () => {
   authed = true;
   mockRevalidatePath.mockClear();
   const db = await getDb();
   await db.collection("pricingPackages").deleteMany({});
+  await db.collection("pricingFeatureRows").deleteMany({});
   await db.collection("rateLimits").deleteMany({});
 });
 
-describe("savePricingPackage", () => {
+describe("savePricingCategory", () => {
   it("rejects when not authenticated", async () => {
     authed = false;
     await expect(
-      savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS)),
+      savePricingCategory({ status: "idle" }, formDataWithPayload(VALID_MATRIX)),
     ).rejects.toThrow("UNAUTHORIZED");
     expect(await getAllPricingPackages()).toEqual([]);
   });
 
-  it("creates a package with parsed features and checkbox defaults", async () => {
-    const result = await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
+  it("saves rows and packages for the category and revalidates the public pages", async () => {
+    const result = await savePricingCategory({ status: "idle" }, formDataWithPayload(VALID_MATRIX));
     expect(result).toEqual({ status: "success" });
 
-    const [created] = await getPricingPackages("foto");
-    expect(created.features).toEqual(["Un fotograf", "Galerie on-line"]);
-    expect(created.featured).toBe(false);
-    expect(created.showPrice).toBe(false);
+    const rows = await getPricingFeatureRows("foto");
+    expect(rows.map((r) => r.label)).toEqual(["Un fotograf", "Fotografii nelimitat"]);
+    const packages = await getPricingPackages("foto");
+    expect(packages[0].name).toBe("Pachetul Foto Top");
+
     expect(mockRevalidatePath).toHaveBeenCalledWith("/foto");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/foto-video");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/admin/pricing");
   });
 
-  it("sets featured and showPrice to true when their checkboxes are 'on'", async () => {
-    const fd = formDataFrom(VALID_FIELDS);
-    fd.set("featured", "on");
-    fd.set("showPrice", "on");
-
-    await savePricingPackage({ status: "idle" }, fd);
-
-    const [created] = await getPricingPackages("foto");
-    expect(created.featured).toBe(true);
-    expect(created.showPrice).toBe(true);
+  it("rejects missing payload", async () => {
+    const result = await savePricingCategory({ status: "idle" }, new FormData());
+    expect(result.status).toBe("error");
   });
 
-  it("rejects an invalid category", async () => {
-    const result = await savePricingPackage(
+  it("rejects malformed JSON", async () => {
+    const fd = new FormData();
+    fd.set("payload", "{not valid json");
+    const result = await savePricingCategory({ status: "idle" }, fd);
+    expect(result.status).toBe("error");
+  });
+
+  it("rejects a submission that fails schema validation", async () => {
+    const result = await savePricingCategory(
       { status: "idle" },
-      formDataFrom({ ...VALID_FIELDS, category: "not-a-category" }),
+      formDataWithPayload({ ...VALID_MATRIX, category: "not-a-category" }),
     );
     expect(result.status).toBe("error");
     expect(await getAllPricingPackages()).toEqual([]);
   });
 
-  it("updates an existing package by id", async () => {
-    await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
-    const [created] = await getPricingPackages("foto");
-
-    await savePricingPackage(
+  it("replaces a previous save of the same category rather than appending", async () => {
+    await savePricingCategory({ status: "idle" }, formDataWithPayload(VALID_MATRIX));
+    await savePricingCategory(
       { status: "idle" },
-      formDataFrom({ ...VALID_FIELDS, name: "Nume nou", id: created._id.toString() }),
+      formDataWithPayload({
+        ...VALID_MATRIX,
+        packages: [{ ...VALID_MATRIX.packages[0], name: "Nume nou" }],
+      }),
     );
 
-    const [updated] = await getPricingPackages("foto");
-    expect(updated.name).toBe("Nume nou");
-  });
-
-  it("does not throw for a malformed id on the update path", async () => {
-    const result = await savePricingPackage(
-      { status: "idle" },
-      formDataFrom({ ...VALID_FIELDS, id: "garbage-id" }),
-    );
-    expect(result).toEqual({ status: "success" });
-    expect(await getAllPricingPackages()).toEqual([]);
-  });
-
-  it("splits features on Windows-style CRLF newlines too", async () => {
-    const fd = formDataFrom(VALID_FIELDS);
-    fd.set("featuresText", "Un fotograf\r\nGalerie on-line");
-    await savePricingPackage({ status: "idle" }, fd);
-    const [created] = await getPricingPackages("foto");
-    expect(created.features).toEqual(["Un fotograf", "Galerie on-line"]);
-  });
-});
-
-describe("deletePricingPackage", () => {
-  it("rejects when not authenticated", async () => {
-    await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
-    const [created] = await getPricingPackages("foto");
-
-    authed = false;
-    await expect(deletePricingPackage(created._id.toString())).rejects.toThrow("UNAUTHORIZED");
-    expect(await getPricingPackages("foto")).toHaveLength(1);
-  });
-
-  it("removes the package when authenticated", async () => {
-    await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
-    const [created] = await getPricingPackages("foto");
-
-    await deletePricingPackage(created._id.toString());
-
-    expect(await getPricingPackages("foto")).toEqual([]);
-  });
-
-  it("does not throw for a malformed id", async () => {
-    await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
-    await expect(deletePricingPackage("garbage-id")).resolves.not.toThrow();
-    expect(await getPricingPackages("foto")).toHaveLength(1);
+    const packages = await getPricingPackages("foto");
+    expect(packages).toHaveLength(1);
+    expect(packages[0].name).toBe("Nume nou");
   });
 });
 
 describe("admin rate limiting", () => {
-  it("throttles savePricingPackage after 30 requests within the window", async () => {
+  it("throttles savePricingCategory after 30 requests within the window", async () => {
     for (let i = 0; i < 30; i++) {
-      await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
+      await savePricingCategory({ status: "idle" }, formDataWithPayload(VALID_MATRIX));
     }
-    const result = await savePricingPackage({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    const result = await savePricingCategory({ status: "idle" }, formDataWithPayload(VALID_MATRIX));
     expect(result.status).toBe("error");
     expect(result.message).toMatch(/Prea multe cereri/);
   });

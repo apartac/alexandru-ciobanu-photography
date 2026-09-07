@@ -5,11 +5,6 @@ vi.mock("@/lib/mailer", () => ({
   sendContactNotification: (...args: unknown[]) => mockSendContactNotification(...args),
 }));
 
-let mockLang: "ro" | "en" = "ro";
-vi.mock("@/lib/i18n/get-lang", () => ({
-  getLang: async () => mockLang,
-}));
-
 vi.mock("next/headers", () => ({
   headers: async () => ({ get: () => null }),
 }));
@@ -33,7 +28,6 @@ const VALID_FIELDS = {
 
 beforeEach(async () => {
   mockSendContactNotification.mockReset();
-  mockLang = "ro";
   const db = await getDb();
   await db.collection("contacts").deleteMany({});
   await db.collection("rateLimits").deleteMany({});
@@ -61,20 +55,10 @@ describe("submitContact", () => {
     expect(docs).toHaveLength(1);
     expect(docs[0].name).toBe(VALID_FIELDS.name);
     expect(docs[0].phone).toBe(VALID_FIELDS.phone);
-    expect(docs[0].locale).toBe("ro");
 
     expect(mockSendContactNotification).toHaveBeenCalledWith(
       expect.objectContaining({ name: VALID_FIELDS.name, email: VALID_FIELDS.email }),
     );
-  });
-
-  it("records the visitor's current site language as the submission locale", async () => {
-    mockLang = "en";
-    await submitContact({ status: "idle" }, formDataFrom(VALID_FIELDS));
-
-    const db = await getDb();
-    const [doc] = await db.collection("contacts").find({}).toArray();
-    expect(doc.locale).toBe("en");
   });
 
   it("still reports success even when sending the email fails — the DB write is the source of truth", async () => {

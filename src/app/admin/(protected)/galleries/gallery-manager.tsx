@@ -20,10 +20,8 @@ export interface ClientImage {
 
 export interface ClientGallery {
   id: string;
-  titleRo: string;
-  titleEn: string;
-  categoryRo: string;
-  categoryEn: string;
+  title: string;
+  category: string;
   location: string;
   images: ClientImage[];
 }
@@ -72,9 +70,9 @@ export function GalleryManager({ galleries }: { galleries: ClientGallery[] }) {
           <tbody>
             {galleries.map((gallery) => (
               <tr key={gallery.id} className="border-b border-neutral-100 last:border-0">
-                <td className="px-4 py-3 font-medium text-neutral-900">{gallery.titleRo}</td>
+                <td className="px-4 py-3 font-medium text-neutral-900">{gallery.title}</td>
                 <td className="px-4 py-3 text-neutral-500">
-                  {gallery.categoryRo} · {gallery.location}
+                  {gallery.category} · {gallery.location}
                 </td>
                 <td className="px-4 py-3 text-neutral-500">{gallery.images.length}</td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -88,7 +86,7 @@ export function GalleryManager({ galleries }: { galleries: ClientGallery[] }) {
                   <button
                     type="button"
                     disabled={isDeleting && deletingId === gallery.id}
-                    onClick={() => handleDelete(gallery.id, gallery.titleRo)}
+                    onClick={() => handleDelete(gallery.id, gallery.title)}
                     className="ml-1 rounded-md p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-50"
                   >
                     Șterge
@@ -122,34 +120,16 @@ export function GalleryManager({ galleries }: { galleries: ClientGallery[] }) {
 function GalleryFields({
   defaults,
 }: {
-  defaults?: Pick<ClientGallery, "titleRo" | "titleEn" | "categoryRo" | "categoryEn" | "location">;
+  defaults?: Pick<ClientGallery, "title" | "category" | "location">;
 }) {
   return (
     <>
-      <div className="flex gap-3.5">
-        <div className="flex-1">
-          <Field label="Titlu (RO)">
-            <input name="titleRo" defaultValue={defaults?.titleRo} required className={fieldInputClass} />
-          </Field>
-        </div>
-        <div className="flex-1">
-          <Field label="Titlu (EN)">
-            <input name="titleEn" defaultValue={defaults?.titleEn} required className={fieldInputClass} />
-          </Field>
-        </div>
-      </div>
-      <div className="flex gap-3.5">
-        <div className="flex-1">
-          <Field label="Categorie (RO)">
-            <input name="categoryRo" defaultValue={defaults?.categoryRo} required className={fieldInputClass} />
-          </Field>
-        </div>
-        <div className="flex-1">
-          <Field label="Categorie (EN)">
-            <input name="categoryEn" defaultValue={defaults?.categoryEn} required className={fieldInputClass} />
-          </Field>
-        </div>
-      </div>
+      <Field label="Titlu">
+        <input name="title" defaultValue={defaults?.title} required className={fieldInputClass} />
+      </Field>
+      <Field label="Categorie">
+        <input name="category" defaultValue={defaults?.category} required className={fieldInputClass} />
+      </Field>
       <Field label="Locație">
         <input name="location" defaultValue={defaults?.location} required className={fieldInputClass} />
       </Field>

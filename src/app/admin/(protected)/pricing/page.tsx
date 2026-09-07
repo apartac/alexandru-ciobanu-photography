@@ -1,19 +1,37 @@
-import { getAllPricingPackages } from "@/lib/db/pricing";
-import { PricingManager, type ClientPricingPackage } from "./pricing-manager";
+import { getPricingPackages, getPricingFeatureRows } from "@/lib/db/pricing";
+import { PricingManager, type ClientPricingCategory } from "./pricing-manager";
+
+async function loadCategory(category: "foto" | "foto-video"): Promise<ClientPricingCategory> {
+  const [rows, packages] = await Promise.all([
+    getPricingFeatureRows(category),
+    getPricingPackages(category),
+  ]);
+
+  return {
+    rows: rows.map((row) => ({ clientId: row._id.toString(), label: row.label })),
+    packages: packages.map((pkg) => {
+      const cells: Record<string, { included: boolean; note: string }> = {};
+      for (const status of pkg.features) {
+        cells[status.rowId.toString()] = { included: true, note: status.note ?? "" };
+      }
+      return {
+        clientId: pkg._id.toString(),
+        name: pkg.name,
+        description: pkg.description,
+        price: pkg.price,
+        showPrice: pkg.showPrice,
+        featured: pkg.featured,
+        cells,
+      };
+    }),
+  };
+}
 
 export default async function AdminPricingPage() {
-  const packages = await getAllPricingPackages();
+  const [foto, fotoVideo] = await Promise.all([
+    loadCategory("foto"),
+    loadCategory("foto-video"),
+  ]);
 
-  const items: ClientPricingPackage[] = packages.map((pkg) => ({
-    id: pkg._id.toString(),
-    category: pkg.category,
-    name: pkg.name,
-    description: pkg.description,
-    featuresText: pkg.features.join("\n"),
-    featured: pkg.featured,
-    price: pkg.price,
-    showPrice: pkg.showPrice,
-  }));
-
-  return <PricingManager packages={items} />;
+  return <PricingManager initialFoto={foto} initialFotoVideo={fotoVideo} />;
 }

@@ -13,11 +13,13 @@ vi.mock("next/cache", () => ({
 }));
 
 const mockUploadImageFile = vi.fn();
+const mockDeleteImageFile = vi.fn();
 vi.mock("@/lib/uploads", async () => {
   const actual = await vi.importActual<typeof import("@/lib/uploads")>("@/lib/uploads");
   return {
     ...actual,
     uploadImageFile: (...args: unknown[]) => mockUploadImageFile(...args),
+    deleteImageFile: (...args: unknown[]) => mockDeleteImageFile(...args),
   };
 });
 
@@ -51,6 +53,7 @@ beforeEach(async () => {
   mockRevalidatePath.mockClear();
   mockUploadImageFile.mockReset();
   mockUploadImageFile.mockResolvedValue(COVER);
+  mockDeleteImageFile.mockReset();
   const db = await getDb();
   await db.collection("articles").deleteMany({});
   await db.collection("rateLimits").deleteMany({});
@@ -107,9 +110,27 @@ describe("saveArticle", () => {
 
     expect(result).toEqual({ status: "success" });
     expect(mockUploadImageFile).not.toHaveBeenCalled();
+    expect(mockDeleteImageFile).not.toHaveBeenCalled();
 
     const updated = await getArticleBySlug("titlu-editat");
     expect(updated?.coverImage).toEqual(COVER);
+  });
+
+  it("deletes the old cover image from Cloudinary when it's replaced by a new one", async () => {
+    await saveArticle({ status: "idle" }, formDataFrom({ ...VALID_FIELDS, cover: fakeImageFile() }));
+    const [created] = await getArticles();
+
+    const NEW_COVER = { publicId: "articles/y", secureUrl: "https://x/y.jpg", width: 800, height: 600 };
+    mockUploadImageFile.mockResolvedValueOnce(NEW_COVER);
+
+    await saveArticle(
+      { status: "idle" },
+      formDataFrom({ ...VALID_FIELDS, cover: fakeImageFile(), id: created._id.toString() }),
+    );
+
+    expect(mockDeleteImageFile).toHaveBeenCalledWith(COVER.publicId);
+    const updated = await getArticleBySlug("titlu-articol");
+    expect(updated?.coverImage).toEqual(NEW_COVER);
   });
 
   it("surfaces an upload error as a form error instead of throwing", async () => {
@@ -159,10 +180,20 @@ describe("deleteArticle", () => {
     expect(await getArticles()).toEqual([]);
   });
 
+  it("deletes the cover image from Cloudinary along with the article", async () => {
+    await saveArticle({ status: "idle" }, formDataFrom({ ...VALID_FIELDS, cover: fakeImageFile() }));
+    const [created] = await getArticles();
+
+    await deleteArticle(created._id.toString());
+
+    expect(mockDeleteImageFile).toHaveBeenCalledWith(COVER.publicId);
+  });
+
   it("does not throw for a malformed id", async () => {
     await saveArticle({ status: "idle" }, formDataFrom({ ...VALID_FIELDS, cover: fakeImageFile() }));
     await expect(deleteArticle("garbage-id")).resolves.not.toThrow();
     expect(await getArticles()).toHaveLength(1);
+    expect(mockDeleteImageFile).not.toHaveBeenCalled();
   });
 });
 

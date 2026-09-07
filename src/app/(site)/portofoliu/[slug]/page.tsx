@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getLang } from "@/lib/i18n/get-lang";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { content as dict } from "@/lib/content";
 import { getGalleryBySlug } from "@/lib/db/galleries";
 import { JsonLd } from "@/components/seo/json-ld";
 import { GalleryPhotoGrid } from "@/components/work/gallery-photo-grid";
@@ -19,22 +18,20 @@ export async function generateMetadata({
   params,
 }: PageProps<"/portofoliu/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const [lang, gallery] = await Promise.all([getLang(), getCachedGalleryBySlug(slug)]);
+  const gallery = await getCachedGalleryBySlug(slug);
   if (!gallery) notFound();
 
-  const dict = getDictionary(lang);
   const cover = gallery.images[0];
   return buildPageMetadata({
-    lang,
     path: `/portofoliu/${gallery.slug}`,
-    title: gallery.title[lang],
-    description: buildGalleryMetaDescription(gallery, lang, dict.seo.gallery.descriptionSuffix),
+    title: gallery.title,
+    description: buildGalleryMetaDescription(gallery, dict.seo.gallery.descriptionSuffix),
     image: cover
       ? {
           url: cover.secureUrl,
           width: cover.width,
           height: cover.height,
-          alt: buildGalleryImageAlt(gallery, lang),
+          alt: buildGalleryImageAlt(gallery),
         }
       : undefined,
   });
@@ -44,19 +41,18 @@ export default async function GalleryPage({
   params,
 }: PageProps<"/portofoliu/[slug]">) {
   const { slug } = await params;
-  const [lang, gallery] = await Promise.all([getLang(), getCachedGalleryBySlug(slug)]);
+  const gallery = await getCachedGalleryBySlug(slug);
 
   if (!gallery) notFound();
 
-  const dict = getDictionary(lang);
   const cover = gallery.images[0];
-  const meta = `${gallery.category[lang]} · ${gallery.location}`;
+  const meta = `${gallery.category} · ${gallery.location}`;
 
   const galleryJsonLd = {
     "@context": "https://schema.org",
     "@type": "ImageGallery",
-    name: gallery.title[lang],
-    description: buildGalleryMetaDescription(gallery, lang, dict.seo.gallery.descriptionSuffix),
+    name: gallery.title,
+    description: buildGalleryMetaDescription(gallery, dict.seo.gallery.descriptionSuffix),
     url: `${getSiteUrl()}/portofoliu/${gallery.slug}`,
     image: gallery.images.map((image) => image.secureUrl),
   };
@@ -68,7 +64,7 @@ export default async function GalleryPage({
         {cover && (
           <Image
             src={cover.secureUrl}
-            alt={buildGalleryImageAlt(gallery, lang)}
+            alt={buildGalleryImageAlt(gallery)}
             fill
             sizes="100vw"
             className="object-contain"
@@ -88,7 +84,7 @@ export default async function GalleryPage({
             className="mt-4 font-script text-[oklch(0.985_0_0)]"
             style={{ fontSize: "clamp(40px,6vw,96px)", lineHeight: 1, fontWeight: 700 }}
           >
-            {gallery.title[lang]}
+            {gallery.title}
           </h1>
         </div>
       </div>
@@ -96,7 +92,7 @@ export default async function GalleryPage({
       <div className="bg-bg px-6 py-16 lg:px-10 lg:py-20">
         <GalleryPhotoGrid
           images={gallery.images}
-          alts={gallery.images.map((_, index) => buildGalleryImageAlt(gallery, lang, index))}
+          alts={gallery.images.map((_, index) => buildGalleryImageAlt(gallery, index))}
         />
 
         <div className="mt-14 flex justify-center">

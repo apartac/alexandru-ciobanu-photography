@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Roboto, Dancing_Script, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
-import { getLang } from "@/lib/i18n/get-lang";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getPhotoPool } from "@/lib/db/photos";
+import { content } from "@/lib/content";
+import { getSlotPhotos } from "@/lib/db/photos";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -32,25 +31,20 @@ const cormorantGaramond = Cormorant_Garamond({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
-  const pool = await getPhotoPool();
-  const fallbackImage = pool[0];
+  const heroPhotos = await getSlotPhotos("hero-home");
+  const fallbackImage = heroPhotos[0];
 
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default:
-        lang === "ro"
-          ? "Alexandru Ciobanu — Fotografie de eveniment"
-          : "Alexandru Ciobanu — Event Photography",
+      default: "Alexandru Ciobanu — Fotografie de eveniment",
       template: "%s — Alexandru Ciobanu",
     },
-    description: dict.seo.siteDescription,
+    description: content.seo.siteDescription,
     robots: { index: true, follow: true },
     openGraph: {
       siteName: "Alexandru Ciobanu",
-      locale: lang === "ro" ? "ro_RO" : "en_US",
+      locale: "ro_RO",
       type: "website",
       images: fallbackImage
         ? [
@@ -58,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
               url: fallbackImage.secureUrl,
               width: fallbackImage.width,
               height: fallbackImage.height,
-              alt: dict.seo.altFallback,
+              alt: content.seo.altFallback,
             },
           ]
         : undefined,
@@ -67,10 +61,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Runs before paint so the stored theme (or system preference) applies with
-// no flash; the language toggle doesn't need this treatment since it's a
-// cookie read on the server (see src/lib/i18n/get-lang.ts). Only the public
-// site (src/app/(site)) reads --bg/--fg etc. off data-theme — admin pages
-// use plain Tailwind neutrals and are unaffected by it either way.
+// no flash. Only the public site (src/app/(site)) reads --bg/--fg etc. off
+// data-theme — admin pages use plain Tailwind neutrals and are unaffected by
+// it either way.
 const NO_FLASH_THEME_SCRIPT = `
 (function () {
   try {
@@ -84,11 +77,9 @@ const NO_FLASH_THEME_SCRIPT = `
 `;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const lang = await getLang();
-
   return (
     <html
-      lang={lang}
+      lang="ro"
       className={`${roboto.variable} ${dancingScript.variable} ${cormorantGaramond.variable} h-full antialiased`}
       suppressHydrationWarning
     >

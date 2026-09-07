@@ -2,17 +2,10 @@ import { describe, expect, it } from "vitest";
 import { buildArticleMetaDescription, buildGalleryMetaDescription } from "./description";
 
 describe("buildGalleryMetaDescription", () => {
-  it("composes category · location — suffix in Romanian", () => {
-    const gallery = { category: { ro: "Nuntă", en: "Wedding" }, location: "Tămășeni" };
-    expect(buildGalleryMetaDescription(gallery, "ro", "fotografii oneste.")).toBe(
+  it("composes category · location — suffix", () => {
+    const gallery = { category: "Nuntă", location: "Tămășeni" };
+    expect(buildGalleryMetaDescription(gallery, "fotografii oneste.")).toBe(
       "Nuntă · Tămășeni — fotografii oneste.",
-    );
-  });
-
-  it("uses the English category when lang is en", () => {
-    const gallery = { category: { ro: "Nuntă", en: "Wedding" }, location: "Tămășeni" };
-    expect(buildGalleryMetaDescription(gallery, "en", "honest photographs.")).toBe(
-      "Wedding · Tămășeni — honest photographs.",
     );
   });
 });

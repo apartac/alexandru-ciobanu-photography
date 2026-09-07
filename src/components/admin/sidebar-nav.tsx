@@ -36,6 +36,28 @@ const NAV_ITEMS = [
       </>
     ),
   },
+  {
+    href: "/admin/photos",
+    label: "Fotografii",
+    icon: (
+      <>
+        <rect width="7" height="7" x="3" y="3" rx="1" />
+        <rect width="7" height="7" x="14" y="3" rx="1" />
+        <rect width="7" height="7" x="14" y="14" rx="1" />
+        <rect width="7" height="7" x="3" y="14" rx="1" />
+      </>
+    ),
+  },
+  {
+    href: "/admin/video-portfolio",
+    label: "Portofoliu Video",
+    icon: (
+      <>
+        <path d="m22 8-6 4 6 4V8Z" />
+        <rect width="14" height="12" x="2" y="6" rx="2" />
+      </>
+    ),
+  },
 ];
 
 export function SidebarNav() {

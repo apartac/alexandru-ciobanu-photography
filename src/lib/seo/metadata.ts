@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { Lang } from "@/lib/i18n/get-lang";
 import { getSiteUrl } from "@/lib/site-url";
 
 export interface PageImage {
@@ -10,7 +9,6 @@ export interface PageImage {
 }
 
 export interface BuildPageMetadataInput {
-  lang: Lang;
   path: string;
   title?: string;
   description: string;
@@ -19,8 +17,6 @@ export interface BuildPageMetadataInput {
   publishedTime?: string;
 }
 
-const OG_LOCALE: Record<Lang, string> = { ro: "ro_RO", en: "en_US" };
-
 // Next.js merges metadata across nested segments field-by-field, but
 // `openGraph`/`twitter` are replaced wholesale (not deep-merged) by any
 // child segment that sets them — so siteName/locale/type must be repeated
@@ -28,7 +24,6 @@ const OG_LOCALE: Record<Lang, string> = { ro: "ro_RO", en: "en_US" };
 // layout. See node_modules/next/dist/docs/.../generate-metadata.md,
 // "Overwriting fields".
 export function buildPageMetadata({
-  lang,
   path,
   title,
   description,
@@ -54,7 +49,7 @@ export function buildPageMetadata({
     alternates: { canonical: url },
     openGraph: {
       siteName: "Alexandru Ciobanu",
-      locale: OG_LOCALE[lang],
+      locale: "ro_RO",
       type: ogType,
       ...titleField,
       description,

@@ -1,7 +1,8 @@
-export interface Dictionary {
+export interface SiteContent {
   nav: {
     home: string;
     portfolio: string;
+    videoPortfolio: string;
     about: string;
     photo: string;
     photoVideo: string;
@@ -9,7 +10,6 @@ export interface Dictionary {
     contact: string;
     logoTitle: string;
     logoSubtitle: string;
-    toggleLanguage: string;
     toggleTheme: string;
     menu: string;
   };
@@ -55,6 +55,9 @@ export interface Dictionary {
     loadMore: string;
     backToPortfolio: string;
   };
+  videoPortfolio: {
+    heroSubtitle: string;
+  };
   journal: {
     heroSubtitle: string;
   };
@@ -84,6 +87,7 @@ export interface Dictionary {
     home: { description: string };
     about: { description: string };
     portfolio: { description: string };
+    videoPortfolio: { description: string };
     foto: { description: string };
     fotoVideo: { description: string };
     journal: { description: string };

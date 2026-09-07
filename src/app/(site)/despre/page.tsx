@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getLang } from "@/lib/i18n/get-lang";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getPhotoPool } from "@/lib/db/photos";
+import { content as dict } from "@/lib/content";
+import { getSlotPhotos } from "@/lib/db/photos";
 import { PHOTOGRAPHER_PORTRAIT } from "@/lib/db/fixed-photos";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -11,10 +10,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
   return buildPageMetadata({
-    lang,
     path: "/despre",
     title: dict.nav.about,
     description: dict.seo.about.description,
@@ -38,13 +34,12 @@ const PERSON_JSON_LD = {
 };
 
 export default async function AboutPage() {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
   const t = dict.about;
-  const pool = await getPhotoPool();
-
-  const heroSlides = pool.slice(3, 6);
-  const portrait = pool[4];
+  const [heroSlides, portraitPhotos] = await Promise.all([
+    getSlotPhotos("hero-about"),
+    getSlotPhotos("portrait-about"),
+  ]);
+  const portrait = portraitPhotos[0];
   const bioPhoto = PHOTOGRAPHER_PORTRAIT;
 
   return (

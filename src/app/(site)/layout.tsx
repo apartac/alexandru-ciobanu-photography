@@ -1,4 +1,3 @@
-import { getLang } from "@/lib/i18n/get-lang";
 import { SiteNav } from "@/components/nav/site-nav";
 import { SiteFooter } from "@/components/footer/site-footer";
 import { CustomCursor } from "@/components/cursor/custom-cursor";
@@ -29,14 +28,12 @@ const BUSINESS_JSON_LD = {
 };
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
-  const lang = await getLang();
-
   return (
     <div className="contents site-cursor-active">
       <JsonLd id="business-jsonld" data={BUSINESS_JSON_LD} />
-      <SiteNav lang={lang} />
+      <SiteNav />
       <main className="flex-1">{children}</main>
-      <SiteFooter lang={lang} />
+      <SiteFooter />
       <WhatsAppButton />
       <CustomCursor />
     </div>

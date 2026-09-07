@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { createArticle, updateArticle, deleteArticleById } from "@/lib/db/articles";
-import { uploadImageFile, UploadError } from "@/lib/uploads";
+import { createArticle, updateArticle, deleteArticleById, getArticleById } from "@/lib/db/articles";
+import { uploadImageFile, deleteImageFile, UploadError } from "@/lib/uploads";
 import { ArticleSchema, parseBodyText } from "@/lib/validation/article";
 import { checkAdminRateLimit } from "@/lib/rate-limit";
 
@@ -47,11 +47,13 @@ export async function saveArticle(
 
   try {
     if (typeof id === "string" && id) {
-      const coverImage =
-        coverFile instanceof File && coverFile.size > 0
-          ? await uploadImageFile(coverFile, "articles")
-          : undefined;
+      const newCoverFile = coverFile instanceof File && coverFile.size > 0 ? coverFile : null;
+      // Read the current cover before it's overwritten — only relevant (and
+      // only fetched) when a replacement is actually being uploaded.
+      const previousArticle = newCoverFile ? await getArticleById(id) : null;
+      const coverImage = newCoverFile ? await uploadImageFile(newCoverFile, "articles") : undefined;
       await updateArticle(id, input, coverImage);
+      if (previousArticle) await deleteImageFile(previousArticle.coverImage.publicId);
     } else {
       if (!(coverFile instanceof File) || coverFile.size === 0) {
         return { status: "error", message: "Adaugă o fotografie de copertă." };
@@ -73,7 +75,9 @@ export async function deleteArticle(id: string) {
   await requireAdmin();
   const { allowed, retryAfterSeconds } = await checkAdminRateLimit("journal");
   if (!allowed) throw new Error(`Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.`);
+  const article = await getArticleById(id);
   await deleteArticleById(id);
+  if (article) await deleteImageFile(article.coverImage.publicId);
   revalidatePath("/admin/journal");
   revalidatePath("/jurnal");
 }

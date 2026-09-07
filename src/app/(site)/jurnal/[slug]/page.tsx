@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getLang } from "@/lib/i18n/get-lang";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { content as dict } from "@/lib/content";
 import { getArticleBySlug } from "@/lib/db/articles";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -24,13 +23,10 @@ export async function generateMetadata({
   params,
 }: PageProps<"/jurnal/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const [lang, article] = await Promise.all([getLang(), getCachedArticleBySlug(slug)]);
+  const article = await getCachedArticleBySlug(slug);
   if (!article) notFound();
 
-  // Articles are Romanian-only content — title/description don't translate
-  // with the lang toggle, only the surrounding OG locale does.
   return buildPageMetadata({
-    lang,
     path: `/jurnal/${article.slug}`,
     title: article.title,
     description: buildArticleMetaDescription(article.excerpt),
@@ -49,11 +45,11 @@ export default async function ArticlePage({
   params,
 }: PageProps<"/jurnal/[slug]">) {
   const { slug } = await params;
-  const [lang, article] = await Promise.all([getLang(), getCachedArticleBySlug(slug)]);
+  const article = await getCachedArticleBySlug(slug);
 
   if (!article) notFound();
 
-  const dict = getDictionary(lang).article;
+  const t = dict.article;
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -125,10 +121,10 @@ export default async function ArticlePage({
           ))}
           <div className="mt-14 flex flex-wrap gap-7 border-t border-border pt-8">
             <Link href="/jurnal" className="text-link">
-              {dict.backToJournal}
+              {t.backToJournal}
             </Link>
             <Link href="/contact" className="text-link-muted">
-              {dict.checkAvailability}
+              {t.checkAvailability}
             </Link>
           </div>
         </article>

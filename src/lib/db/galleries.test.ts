@@ -15,8 +15,8 @@ import {
 import type { Photo } from "./models";
 
 const INPUT: GalleryInput = {
-  title: { ro: "Ana & Ștefan", en: "Ana & Stefan" },
-  category: { ro: "Nuntă", en: "Wedding" },
+  title: "Ana & Ștefan",
+  category: "Nuntă",
   location: "Săbăoani",
 };
 
@@ -39,11 +39,11 @@ describe("createGallery", () => {
   });
 
   it("assigns increasing order values as galleries are created", async () => {
-    await createGallery({ ...INPUT, title: { ro: "Primul", en: "First" } });
-    await createGallery({ ...INPUT, title: { ro: "Al doilea", en: "Second" } });
+    await createGallery({ ...INPUT, title: "Primul" });
+    await createGallery({ ...INPUT, title: "Al doilea" });
 
     const galleries = await getGalleries();
-    expect(galleries.map((g) => g.title.ro)).toEqual(["Primul", "Al doilea"]);
+    expect(galleries.map((g) => g.title)).toEqual(["Primul", "Al doilea"]);
     expect(galleries.map((g) => g.order)).toEqual([0, 1]);
   });
 });
@@ -71,12 +71,12 @@ describe("updateGallery", () => {
 
     await updateGallery(original!._id.toString(), {
       ...INPUT,
-      title: { ro: "Titlu Nou", en: "New Title" },
+      title: "Titlu Nou",
     });
 
     expect(await getGalleryBySlug("ana-stefan")).toBeNull();
     const updated = await getGalleryBySlug("titlu-nou");
-    expect(updated?.title.en).toBe("New Title");
+    expect(updated?.title).toBe("Titlu Nou");
   });
 
   it("does not throw and leaves the gallery untouched for a malformed id", async () => {

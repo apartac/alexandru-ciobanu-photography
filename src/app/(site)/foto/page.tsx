@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { getLang } from "@/lib/i18n/get-lang";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getPhotoPool } from "@/lib/db/photos";
-import { getPricingPackages } from "@/lib/db/pricing";
+import { content as dict } from "@/lib/content";
+import { getSlotPhotos } from "@/lib/db/photos";
+import { getPricingPackages, getPricingFeatureRows } from "@/lib/db/pricing";
 import { getProcessSteps } from "@/lib/db/process-steps";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
 import { PricingTable } from "@/components/pricing/pricing-table";
@@ -10,10 +9,7 @@ import { ProcessSteps } from "@/components/pricing/process-steps";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
   return buildPageMetadata({
-    lang,
     path: "/foto",
     title: dict.nav.photo,
     description: dict.seo.foto.description,
@@ -21,10 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PhotoPricingPage() {
-  const lang = await getLang();
-  const dict = getDictionary(lang);
-  const [pool, packages, steps] = await Promise.all([
-    getPhotoPool(),
+  const [heroPhotos, rows, packages, steps] = await Promise.all([
+    getSlotPhotos("hero-photo"),
+    getPricingFeatureRows("foto"),
     getPricingPackages("foto"),
     getProcessSteps(),
   ]);
@@ -32,7 +27,7 @@ export default async function PhotoPricingPage() {
   return (
     <>
       <AtmosphereHero
-        images={pool.slice(9, 12)}
+        images={heroPhotos}
         alt={dict.seo.altFallback}
         title={dict.nav.photo}
         subtitle="Pachete foto pentru 2026"
@@ -47,7 +42,7 @@ export default async function PhotoPricingPage() {
             </p>
 
             <div className="mt-16">
-              <PricingTable packages={packages} ctaLabel={dict.pricing.cta} />
+              <PricingTable rows={rows} packages={packages} ctaLabel={dict.pricing.cta} />
             </div>
 
             <div className="mt-20">

@@ -13,11 +13,13 @@ vi.mock("next/cache", () => ({
 }));
 
 const mockUploadImageFile = vi.fn();
+const mockDeleteImageFile = vi.fn();
 vi.mock("@/lib/uploads", async () => {
   const actual = await vi.importActual<typeof import("@/lib/uploads")>("@/lib/uploads");
   return {
     ...actual,
     uploadImageFile: (...args: unknown[]) => mockUploadImageFile(...args),
+    deleteImageFile: (...args: unknown[]) => mockDeleteImageFile(...args),
   };
 });
 
@@ -48,10 +50,8 @@ function formDataWithNewImages(fields: Record<string, string>, files: File[]): F
 }
 
 const VALID_FIELDS = {
-  titleRo: "Ana & Ștefan",
-  titleEn: "Ana & Stefan",
-  categoryRo: "Nuntă",
-  categoryEn: "Wedding",
+  title: "Ana & Ștefan",
+  category: "Nuntă",
   location: "Săbăoani",
 };
 
@@ -59,6 +59,7 @@ beforeEach(async () => {
   authed = true;
   mockRevalidatePath.mockClear();
   mockUploadImageFile.mockReset();
+  mockDeleteImageFile.mockReset();
   const db = await getDb();
   await db.collection("galleries").deleteMany({});
   await db.collection("rateLimits").deleteMany({});
@@ -97,7 +98,7 @@ describe("saveGallery", () => {
 
     await saveGallery(
       { status: "idle" },
-      formDataFrom({ ...VALID_FIELDS, titleRo: "Titlu Nou", id: created._id.toString() }),
+      formDataFrom({ ...VALID_FIELDS, title: "Titlu Nou", id: created._id.toString() }),
     );
 
     expect(await getGalleryBySlug("ana-stefan")).toBeNull();
@@ -124,10 +125,25 @@ describe("deleteGallery", () => {
     expect(await getGalleries()).toEqual([]);
   });
 
+  it("deletes every one of the gallery's images from Cloudinary", async () => {
+    await saveGallery({ status: "idle" }, formDataFrom(VALID_FIELDS));
+    const [gallery] = await getGalleries();
+    await addGalleryImagesDb(gallery._id.toString(), [
+      { publicId: "a", secureUrl: "https://x/a", width: 1, height: 1 },
+      { publicId: "b", secureUrl: "https://x/b", width: 1, height: 1 },
+    ]);
+
+    await deleteGallery(gallery._id.toString());
+
+    expect(mockDeleteImageFile).toHaveBeenCalledWith("a");
+    expect(mockDeleteImageFile).toHaveBeenCalledWith("b");
+  });
+
   it("does not throw for a malformed id", async () => {
     await saveGallery({ status: "idle" }, formDataFrom(VALID_FIELDS));
     await expect(deleteGallery("garbage-id")).resolves.not.toThrow();
     expect(await getGalleries()).toHaveLength(1);
+    expect(mockDeleteImageFile).not.toHaveBeenCalled();
   });
 });
 
@@ -222,6 +238,7 @@ describe("removeGalleryImage", () => {
 
     const updated = await getGalleryById(gallery._id.toString());
     expect(updated!.images).toEqual([]);
+    expect(mockDeleteImageFile).toHaveBeenCalledWith("a");
   });
 });
 

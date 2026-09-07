@@ -1,86 +1,98 @@
 import { describe, expect, it } from "vitest";
-import { PricingPackageSchema, parseFeaturesText } from "./pricing";
+import { PricingCategoryMatrixSchema } from "./pricing";
 
 const VALID = {
   category: "foto" as const,
-  name: "Pachetul Foto Top",
-  description: "Cel mai vandut pachet foto.",
-  featuresText: "Un fotograf\nFotografii nelimitat",
-  price: "1.500 €",
+  rows: [
+    { clientId: "row-1", label: "Un fotograf" },
+    { clientId: "row-2", label: "Fotografii nelimitat" },
+  ],
+  packages: [
+    {
+      clientId: "pkg-1",
+      name: "Pachetul Foto Top",
+      description: "Cel mai vandut pachet foto.",
+      price: "1.500 €",
+      showPrice: false,
+      featured: true,
+      features: [
+        { rowClientId: "row-1" },
+        { rowClientId: "row-2", note: "minim 1300 fotografii" },
+      ],
+    },
+  ],
 };
 
-describe("PricingPackageSchema", () => {
+describe("PricingCategoryMatrixSchema", () => {
   it("accepts a fully valid submission", () => {
-    expect(PricingPackageSchema.safeParse(VALID).success).toBe(true);
+    expect(PricingCategoryMatrixSchema.safeParse(VALID).success).toBe(true);
   });
 
   it("accepts both valid category values", () => {
-    expect(PricingPackageSchema.safeParse(VALID).success).toBe(true);
     expect(
-      PricingPackageSchema.safeParse({ ...VALID, category: "foto-video" }).success,
+      PricingCategoryMatrixSchema.safeParse({ ...VALID, category: "foto-video" }).success,
     ).toBe(true);
   });
 
   it("rejects an invalid category", () => {
-    expect(PricingPackageSchema.safeParse({ ...VALID, category: "video" }).success).toBe(
-      false,
-    );
+    expect(
+      PricingCategoryMatrixSchema.safeParse({ ...VALID, category: "video" }).success,
+    ).toBe(false);
   });
 
-  it("rejects an empty name", () => {
-    expect(PricingPackageSchema.safeParse({ ...VALID, name: "" }).success).toBe(false);
+  it("accepts an empty rows/packages list (a category can be cleared out)", () => {
+    expect(
+      PricingCategoryMatrixSchema.safeParse({ ...VALID, rows: [], packages: [] }).success,
+    ).toBe(true);
+  });
+
+  it("rejects an empty package name", () => {
+    const result = PricingCategoryMatrixSchema.safeParse({
+      ...VALID,
+      packages: [{ ...VALID.packages[0], name: "" }],
+    });
+    expect(result.success).toBe(false);
   });
 
   it("allows an empty price (shown only when showPrice is toggled on)", () => {
-    expect(PricingPackageSchema.safeParse({ ...VALID, price: "" }).success).toBe(true);
+    const result = PricingCategoryMatrixSchema.safeParse({
+      ...VALID,
+      packages: [{ ...VALID.packages[0], price: "" }],
+    });
+    expect(result.success).toBe(true);
   });
 
-  it("category matching is case-sensitive ('Foto' is not 'foto')", () => {
-    expect(PricingPackageSchema.safeParse({ ...VALID, category: "Foto" }).success).toBe(false);
+  it("rejects duplicate row clientIds", () => {
+    const result = PricingCategoryMatrixSchema.safeParse({
+      ...VALID,
+      rows: [VALID.rows[0], VALID.rows[0]],
+    });
+    expect(result.success).toBe(false);
   });
 
-  it("rejects a whitespace-only featuresText", () => {
-    expect(PricingPackageSchema.safeParse({ ...VALID, featuresText: "   \n  " }).success).toBe(
-      false,
-    );
-  });
-});
-
-describe("parseFeaturesText", () => {
-  it("splits one feature per line", () => {
-    expect(parseFeaturesText("Un fotograf\nUn videograf\nGalerie on-line")).toEqual([
-      "Un fotograf",
-      "Un videograf",
-      "Galerie on-line",
-    ]);
+  it("rejects duplicate package clientIds", () => {
+    const result = PricingCategoryMatrixSchema.safeParse({
+      ...VALID,
+      packages: [VALID.packages[0], VALID.packages[0]],
+    });
+    expect(result.success).toBe(false);
   });
 
-  it("trims each line and drops blank lines", () => {
-    expect(parseFeaturesText("  Un fotograf  \n\n  \nGalerie on-line")).toEqual([
-      "Un fotograf",
-      "Galerie on-line",
-    ]);
+  it("rejects a package feature referencing a row that isn't in the submission", () => {
+    const result = PricingCategoryMatrixSchema.safeParse({
+      ...VALID,
+      packages: [
+        { ...VALID.packages[0], features: [{ rowClientId: "does-not-exist" }] },
+      ],
+    });
+    expect(result.success).toBe(false);
   });
 
-  it("returns an empty array for blank input", () => {
-    expect(parseFeaturesText("   \n  \n")).toEqual([]);
-  });
-
-  it("does not deduplicate repeated lines", () => {
-    expect(parseFeaturesText("Un fotograf\nUn fotograf")).toEqual([
-      "Un fotograf",
-      "Un fotograf",
-    ]);
-  });
-
-  it("handles Windows-style CRLF line endings", () => {
-    expect(parseFeaturesText("Un fotograf\r\nGalerie on-line")).toEqual([
-      "Un fotograf",
-      "Galerie on-line",
-    ]);
-  });
-
-  it("returns a single feature for input with no newlines", () => {
-    expect(parseFeaturesText("Un singur element")).toEqual(["Un singur element"]);
+  it("allows a package with no included features at all", () => {
+    const result = PricingCategoryMatrixSchema.safeParse({
+      ...VALID,
+      packages: [{ ...VALID.packages[0], features: [] }],
+    });
+    expect(result.success).toBe(true);
   });
 });

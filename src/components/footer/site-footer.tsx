@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { Lang } from "@/lib/i18n/get-lang";
+import { content } from "@/lib/content";
 
 const NAV_LINKS = [
   { href: "/portofoliu", key: "portfolio" },
@@ -15,10 +14,9 @@ const SOCIAL_LINKS = [
   { label: "Facebook", href: "https://www.facebook.com/alexandruciobanuphotography" },
 ];
 
-export function SiteFooter({ lang }: { lang: Lang }) {
-  const dict = getDictionary(lang);
-  const nav = dict.nav;
-  const t = dict.footer;
+export function SiteFooter() {
+  const nav = content.nav;
+  const t = content.footer;
   const year = new Date().getFullYear();
 
   return (

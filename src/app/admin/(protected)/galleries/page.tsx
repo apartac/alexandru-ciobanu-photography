@@ -6,10 +6,8 @@ export default async function AdminGalleriesPage() {
 
   const items: ClientGallery[] = galleries.map((gallery) => ({
     id: gallery._id.toString(),
-    titleRo: gallery.title.ro,
-    titleEn: gallery.title.en,
-    categoryRo: gallery.category.ro,
-    categoryEn: gallery.category.en,
+    title: gallery.title,
+    category: gallery.category,
     location: gallery.location,
     images: gallery.images.map((image) => ({
       publicId: image.publicId,

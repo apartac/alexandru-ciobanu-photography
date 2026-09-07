@@ -1,12 +1,10 @@
-import type { Lang } from "@/lib/i18n/get-lang";
 import type { Gallery } from "@/lib/db/models";
 
 export function buildGalleryMetaDescription(
   gallery: Pick<Gallery, "category" | "location">,
-  lang: Lang,
   suffix: string,
 ): string {
-  return `${gallery.category[lang]} · ${gallery.location} — ${suffix}`;
+  return `${gallery.category} · ${gallery.location} — ${suffix}`;
 }
 
 const DEFAULT_MAX_LENGTH = 155;

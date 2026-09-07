@@ -38,7 +38,7 @@ async function main() {
   await db.collection("galleries").deleteMany({});
   await db.collection("galleries").insertMany(
     gallerySeeds.map((gallery, index) => ({
-      slug: slugify(gallery.title.ro),
+      slug: slugify(gallery.title),
       order: index,
       title: gallery.title,
       category: gallery.category,

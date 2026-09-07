@@ -45,3 +45,16 @@ export async function uploadImageFile(file: File, folder: string): Promise<Photo
     height: result.height,
   };
 }
+
+// Best-effort cleanup, never blocking: the Mongo write that stops
+// referencing an image is what actually controls the site (removing it from
+// a gallery, replacing an article's cover, deleting the record entirely) —
+// a Cloudinary failure here just leaves an orphaned file in storage rather
+// than turning a routine admin action into a broken page.
+export async function deleteImageFile(publicId: string): Promise<void> {
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (err) {
+    console.error(`Failed to delete Cloudinary asset "${publicId}": ${errorMessage(err)}`);
+  }
+}

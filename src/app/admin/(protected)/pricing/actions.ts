@@ -2,69 +2,46 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import {
-  createPricingPackage,
-  updatePricingPackage,
-  deletePricingPackageById,
-} from "@/lib/db/pricing";
-import { PricingPackageSchema, parseFeaturesText } from "@/lib/validation/pricing";
+import { replacePricingCategory } from "@/lib/db/pricing";
+import { PricingCategoryMatrixSchema } from "@/lib/validation/pricing";
 import { checkAdminRateLimit } from "@/lib/rate-limit";
 
-export interface PricingFormState {
+export interface PricingMatrixFormState {
   status: "idle" | "success" | "error";
   message?: string;
 }
 
-export async function savePricingPackage(
-  _prevState: PricingFormState,
+export async function savePricingCategory(
+  _prevState: PricingMatrixFormState,
   formData: FormData,
-): Promise<PricingFormState> {
+): Promise<PricingMatrixFormState> {
   await requireAdmin();
   const { allowed, retryAfterSeconds } = await checkAdminRateLimit("pricing");
   if (!allowed) {
     return { status: "error", message: `Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.` };
   }
 
-  const parsed = PricingPackageSchema.safeParse({
-    category: formData.get("category"),
-    name: formData.get("name"),
-    description: formData.get("description"),
-    featuresText: formData.get("featuresText"),
-    price: formData.get("price"),
-  });
+  const raw = formData.get("payload");
+  if (typeof raw !== "string") {
+    return { status: "error", message: "Date lipsă." };
+  }
+
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return { status: "error", message: "Date invalide." };
+  }
+
+  const parsed = PricingCategoryMatrixSchema.safeParse(json);
   if (!parsed.success) {
-    return { status: "error", message: "Completează toate câmpurile." };
+    return { status: "error", message: "Verifică datele introduse." };
   }
 
-  const input = {
-    category: parsed.data.category,
-    name: parsed.data.name,
-    description: parsed.data.description,
-    features: parseFeaturesText(parsed.data.featuresText),
-    featured: formData.get("featured") === "on",
-    price: parsed.data.price,
-    showPrice: formData.get("showPrice") === "on",
-  };
-
-  const id = formData.get("id");
-  if (typeof id === "string" && id) {
-    await updatePricingPackage(id, input);
-  } else {
-    await createPricingPackage(input);
-  }
+  await replacePricingCategory(parsed.data);
 
   revalidatePath("/admin/pricing");
   revalidatePath("/foto");
   revalidatePath("/foto-video");
   return { status: "success" };
-}
-
-export async function deletePricingPackage(id: string) {
-  await requireAdmin();
-  const { allowed, retryAfterSeconds } = await checkAdminRateLimit("pricing");
-  if (!allowed) throw new Error(`Prea multe cereri. Așteaptă ${retryAfterSeconds} secunde.`);
-  await deletePricingPackageById(id);
-  revalidatePath("/admin/pricing");
-  revalidatePath("/foto");
-  revalidatePath("/foto-video");
 }

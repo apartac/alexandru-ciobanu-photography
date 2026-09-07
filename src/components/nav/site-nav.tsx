@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { Lang } from "@/lib/i18n/get-lang";
+import { content } from "@/lib/content";
 import { MobileMenuToggle } from "./mobile-menu-toggle";
 import { ThemeToggle } from "./theme-toggle";
-import { LanguageToggle } from "./language-toggle";
 
 const LEFT_LINKS = [
   { href: "/", key: "home" },
   { href: "/portofoliu", key: "portfolio" },
+  { href: "/portofoliu-video", key: "videoPortfolio" },
   { href: "/despre", key: "about" },
 ] as const;
 
@@ -18,8 +17,8 @@ const RIGHT_LINKS = [
   { href: "/contact", key: "contact" },
 ] as const;
 
-export function SiteNav({ lang }: { lang: Lang }) {
-  const t = getDictionary(lang).nav;
+export function SiteNav() {
+  const t = content.nav;
 
   return (
     <nav className="fixed inset-x-0 top-0 z-100 grid grid-cols-1 items-center gap-6 bg-linear-to-b from-bg/85 to-bg/0 px-6 py-5.5 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
@@ -52,7 +51,6 @@ export function SiteNav({ lang }: { lang: Lang }) {
           ))}
         </div>
         <div className="flex items-center gap-[14px]">
-          <LanguageToggle lang={lang} label={t.toggleLanguage} />
           <ThemeToggle label={t.toggleTheme} />
         </div>
       </div>
@@ -71,7 +69,6 @@ export function SiteNav({ lang }: { lang: Lang }) {
           ))}
         </div>
         <div className="mt-auto flex items-center gap-[22px] px-6 pb-6">
-          <LanguageToggle lang={lang} label={t.toggleLanguage} bordered />
           <ThemeToggle label={t.toggleTheme} bordered />
         </div>
       </MobileMenuToggle>

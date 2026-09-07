@@ -17,7 +17,6 @@ describe("insertContact", () => {
       phone: "0712345678",
       eventDate: "2026-06-01",
       message: "Vrem sa discutam despre nunta noastra.",
-      locale: "ro",
     });
 
     const db = await getDb();
@@ -27,7 +26,6 @@ describe("insertContact", () => {
     const doc = docs[0];
     expect(doc.name).toBe("Ioana Popescu");
     expect(doc.email).toBe("ioana@example.com");
-    expect(doc.locale).toBe("ro");
     expect(doc.createdAt).toBeInstanceOf(Date);
     expect(doc.createdAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
   });
@@ -39,7 +37,6 @@ describe("insertContact", () => {
       phone: "0711111111",
       eventDate: "2026-01-01",
       message: "m1",
-      locale: "ro",
     });
     await insertContact({
       name: "B",
@@ -47,7 +44,6 @@ describe("insertContact", () => {
       phone: "0722222222",
       eventDate: "2026-02-02",
       message: "m2",
-      locale: "en",
     });
 
     const db = await getDb();

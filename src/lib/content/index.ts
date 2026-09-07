@@ -1,9 +1,12 @@
-import type { Dictionary } from "./dictionary";
+import type { SiteContent } from "./site-content";
 
-export const ro: Dictionary = {
+export type { SiteContent };
+
+export const content: SiteContent = {
   nav: {
     home: "Acasă",
-    portfolio: "Portofoliu",
+    portfolio: "Poze",
+    videoPortfolio: "Video",
     about: "Despre",
     photo: "Foto",
     photoVideo: "Foto Video",
@@ -11,7 +14,6 @@ export const ro: Dictionary = {
     contact: "Contact",
     logoTitle: "Alexandru Ciobanu",
     logoSubtitle: "Fotografie de eveniment",
-    toggleLanguage: "Comută limba",
     toggleTheme: "Comută tema",
     menu: "Meniu",
   },
@@ -67,6 +69,9 @@ export const ro: Dictionary = {
     loadMore: "Încarcă mai multe",
     backToPortfolio: "Înapoi la portofoliu",
   },
+  videoPortfolio: {
+    heroSubtitle: "Momente filmate din evenimente reale",
+  },
   journal: {
     heroSubtitle: "Sfaturi și povești din spatele camerei.",
   },
@@ -105,6 +110,9 @@ export const ro: Dictionary = {
     portfolio: {
       description:
         "Galerii foto din nunți, petreceri corporate și concerte, fotografiate în stil documentar.",
+    },
+    videoPortfolio: {
+      description: "Filmări de eveniment din nunți, petreceri corporate și concerte, în stil documentar.",
     },
     foto: {
       description:

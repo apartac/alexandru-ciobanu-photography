@@ -7,11 +7,12 @@ import {
   createGallery,
   updateGallery,
   deleteGalleryById,
+  getGalleryById,
   addGalleryImages as addGalleryImagesDb,
   removeGalleryImage as removeGalleryImageDb,
   setGalleryCoverImage,
 } from "@/lib/db/galleries";
-import { uploadImageFile, UploadError } from "@/lib/uploads";
+import { uploadImageFile, deleteImageFile, UploadError } from "@/lib/uploads";
 import { GallerySchema } from "@/lib/validation/gallery";
 import { checkAdminRateLimit } from "@/lib/rate-limit";
 
@@ -37,10 +38,8 @@ export async function saveGallery(
   }
 
   const parsed = GallerySchema.safeParse({
-    titleRo: formData.get("titleRo"),
-    titleEn: formData.get("titleEn"),
-    categoryRo: formData.get("categoryRo"),
-    categoryEn: formData.get("categoryEn"),
+    title: formData.get("title"),
+    category: formData.get("category"),
     location: formData.get("location"),
   });
   if (!parsed.success) {
@@ -48,8 +47,8 @@ export async function saveGallery(
   }
 
   const input = {
-    title: { ro: parsed.data.titleRo, en: parsed.data.titleEn },
-    category: { ro: parsed.data.categoryRo, en: parsed.data.categoryEn },
+    title: parsed.data.title,
+    category: parsed.data.category,
     location: parsed.data.location,
   };
 
@@ -95,7 +94,13 @@ async function enforceAdminRateLimit(): Promise<void> {
 export async function deleteGallery(id: string) {
   await requireAdmin();
   await enforceAdminRateLimit();
+  // Read before deleting — once the Mongo doc is gone, so is the list of
+  // publicIds to clean up in Cloudinary.
+  const gallery = await getGalleryById(id);
   await deleteGalleryById(id);
+  if (gallery) {
+    await Promise.all(gallery.images.map((image) => deleteImageFile(image.publicId)));
+  }
   revalidateGalleryPaths();
 }
 
@@ -103,6 +108,7 @@ export async function removeGalleryImage(galleryId: string, publicId: string) {
   await requireAdmin();
   await enforceAdminRateLimit();
   await removeGalleryImageDb(galleryId, publicId);
+  await deleteImageFile(publicId);
   revalidateGalleryPaths();
 }
 
