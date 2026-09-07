@@ -161,7 +161,7 @@ export default async function AboutPage() {
             </div>
             <div>
               <h2 className="m-0 mb-5 text-2xl font-extralight tracking-[-0.01em]">
-                Alexandru
+                Alexandru &amp; Mădălina Ciobanu
               </h2>
               <p className="text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
                 {t.bioParagraph}

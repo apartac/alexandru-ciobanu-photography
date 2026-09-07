@@ -37,30 +37,30 @@ export const ro: Dictionary = {
     viewPackages: "Vezi pachetele",
   },
   about: {
-    heroSubtitle: "Fotograf de evenimente · din 2014",
+    heroSubtitle: "Fotografi de evenimente · din 2014",
     heroBandTitle: "Fotografii oneste, făcute să reziste timpului.",
     heroBandLine1: "O echipă",
     heroBandLine2: "cu o pasiune pentru fotografia de eveniment",
     forMoreThan: "De peste",
     years: "ani",
-    photographEvents: "fotografiez evenimentele pe care oamenii și le amintesc",
+    photographEvents: "fotografiem evenimentele pe care oamenii și le amintesc",
     capturingTitle: "Captez momentul",
     capturingParagraph1:
       "Fotografia de eveniment nu e despre o singură poză bine expusă, ci despre o serie de imagini care povestesc întreaga zi. Caut echilibrul între ce se întâmplă de la sine și lumina care îl pune în valoare.",
     capturingParagraph2:
-      "Prefer stilul documentar: fotografiez de la distanță, fără să regizez, lăsând oamenii să fie ei înșiși. Când e nevoie, mă implic pentru a găsi lumina și cadrul potrivit, mereu cu grijă să păstrez personalitatea fiecăruia.",
+      "Lucrez alături de soția mea, Mădălina, și de echipa noastră, cu același stil documentar: fotografiem de la distanță, fără să regizăm, lăsând oamenii să fie ei înșiși. Când e nevoie, ne implicăm pentru a găsi lumina și cadrul potrivit, mereu cu grijă să păstrăm personalitatea fiecăruia.",
     capturingParagraph3:
       "Am început cu un aparat împrumutat, la nunta unui văr, și am rămas prins de acel fel de a privi lucrurile. Ce caut nu s-a schimbat de atunci: momentul de dinaintea pozei, lumina care schimbă tot, oamenii care nu mă observă.",
     forCouples: "Pentru cupluri care prețuiesc prezența, frumusețea și sensul.",
     honestImages:
       "Fac imagini care se simt sincere în momentul lor și la fel de puternice și peste ani.",
     bioParagraph:
-      "Fotografiez evenimente în Neamț și în toată țara, mereu în căutarea momentului de dinaintea pozei — o privire, lumina de pe scenă, o strângere de mână, oamenii care au venit special pentru asta. Fiecare cuplu și fiecare eveniment e diferit, și la fel sunt și imaginile pe care le fac; nu vreau să dau nimănui o copie a zilei altcuiva.",
+      "Fotografiez evenimente în Neamț și în toată țara, împreună cu soția mea, Mădălina, și cu echipa noastră, mereu în căutarea momentului de dinaintea pozei — o privire, lumina de pe scenă, o strângere de mână, oamenii care au venit special pentru asta. Fiecare cuplu și fiecare eveniment e diferit, și la fel sunt și imaginile pe care le facem; nu vrem să dăm nimănui o copie a zilei altcuiva.",
     goodFitTitle: "Suntem potriviți?",
     goodFitParagraph:
-      "Lucrez cu miri și organizatori care vor fotografii oneste — momente care rămân adevărate și peste ani, nu doar o poză bine luminată.",
+      "Lucrăm cu miri și organizatori care vor fotografii oneste — momente care rămân adevărate și peste ani, nu doar o poză bine luminată.",
     startConversation: "Hai să vorbim",
-    portraitAlt: "Portret Alexandru Ciobanu, fotograf de evenimente",
+    portraitAlt: "Portret Alexandru și Mădălina Ciobanu, fotografi de evenimente",
   },
   work: {
     heroSubtitle: "01 — Lucrări alese",
