@@ -25,12 +25,15 @@ export function SiteFooter({ lang }: { lang: Lang }) {
     <footer className="border-t border-border bg-bg px-6 pt-24 lg:px-10 lg:pt-32">
       <div className="grid grid-cols-1 gap-16 pb-20 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="flex flex-col gap-5">
-          <span
+          {/* Doubles as the site's only entry point to /admin — no visible
+              "Admin" link elsewhere in the footer, by design. */}
+          <Link
+            href="/admin"
             className="m-0 font-extralight"
             style={{ fontSize: "clamp(28px,3vw,40px)", letterSpacing: "-0.02em" }}
           >
             {nav.logoTitle}
-          </span>
+          </Link>
           <p className="max-w-[30ch] text-base leading-[1.7] font-light text-muted">
             {t.tagline}
           </p>
@@ -85,9 +88,6 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         <div className="flex items-center gap-6">
           <Link href="/contact" className="eyebrow">
             {nav.contact}
-          </Link>
-          <Link href="/admin" className="eyebrow text-muted">
-            Admin
           </Link>
         </div>
       </div>
