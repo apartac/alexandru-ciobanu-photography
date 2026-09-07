@@ -1,4 +1,5 @@
 import { getPricingPackages, getPricingFeatureRows } from "@/lib/db/pricing";
+import { getPricingYear } from "@/lib/db/settings";
 import { PricingManager, type ClientPricingCategory } from "./pricing-manager";
 
 async function loadCategory(category: "foto" | "foto-video"): Promise<ClientPricingCategory> {
@@ -28,10 +29,13 @@ async function loadCategory(category: "foto" | "foto-video"): Promise<ClientPric
 }
 
 export default async function AdminPricingPage() {
-  const [foto, fotoVideo] = await Promise.all([
+  const [foto, fotoVideo, pricingYear] = await Promise.all([
     loadCategory("foto"),
     loadCategory("foto-video"),
+    getPricingYear(),
   ]);
 
-  return <PricingManager initialFoto={foto} initialFotoVideo={fotoVideo} />;
+  return (
+    <PricingManager initialFoto={foto} initialFotoVideo={fotoVideo} initialPricingYear={pricingYear} />
+  );
 }

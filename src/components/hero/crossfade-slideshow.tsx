@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import Image from "next/image";
 import type { Photo } from "@/lib/db/models";
+import { LoadingImage } from "@/components/media/loading-image";
 
 export function CrossfadeSlideshow({
   images,
@@ -34,7 +34,7 @@ export function CrossfadeSlideshow({
           className="absolute inset-0 transition-opacity duration-1800 ease-in-out"
           style={{ opacity: i === index ? 1 : 0 }}
         >
-          <Image
+          <LoadingImage
             src={image.secureUrl}
             alt={alt}
             fill

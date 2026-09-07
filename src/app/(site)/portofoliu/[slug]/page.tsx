@@ -1,12 +1,12 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { content as dict } from "@/lib/content";
 import { getGalleryBySlug } from "@/lib/db/galleries";
 import { JsonLd } from "@/components/seo/json-ld";
 import { GalleryPhotoGrid } from "@/components/work/gallery-photo-grid";
+import { LoadingImage } from "@/components/media/loading-image";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildGalleryMetaDescription } from "@/lib/seo/description";
 import { buildGalleryImageAlt } from "@/lib/seo/alt-text";
@@ -62,7 +62,7 @@ export default async function GalleryPage({
       <JsonLd id="gallery-jsonld" data={galleryJsonLd} />
       <div className="relative h-[70vh] min-h-100 overflow-hidden">
         {cover && (
-          <Image
+          <LoadingImage
             src={cover.secureUrl}
             alt={buildGalleryImageAlt(gallery)}
             fill

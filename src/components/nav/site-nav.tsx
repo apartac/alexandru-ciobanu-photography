@@ -21,7 +21,7 @@ export function SiteNav() {
   const t = content.nav;
 
   return (
-    <nav className="fixed inset-x-0 top-0 z-100 grid grid-cols-1 items-center gap-6 bg-linear-to-b from-bg/85 to-bg/0 px-6 py-5.5 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
+    <nav className="fixed inset-x-0 top-0 z-100 grid grid-cols-1 items-center gap-6 bg-linear-to-b from-bg/85 to-bg/0 px-6 py-3 lg:grid-cols-[1fr_auto_1fr] lg:px-10 lg:py-5.5">
       <div className="hidden items-center justify-end gap-[22px] lg:flex">
         {LEFT_LINKS.map(({ href, key }) => (
           <Link key={href} href={href} className="eyebrow">
@@ -56,8 +56,10 @@ export function SiteNav() {
       </div>
 
       <MobileMenuToggle menuLabel={t.menu}>
-        <div className="h-[78px] shrink-0" />
-        <div className="flex flex-col gap-[30px] px-6 pt-24">
+        <div className="flex h-20 shrink-0 items-center px-6">
+          <ThemeToggle label={t.toggleTheme} bordered />
+        </div>
+        <div className="flex flex-col gap-[30px] px-6 pt-6">
           {[...LEFT_LINKS, ...RIGHT_LINKS].map(({ href, key }) => (
             <Link
               key={href}
@@ -67,9 +69,6 @@ export function SiteNav() {
               {t[key]}
             </Link>
           ))}
-        </div>
-        <div className="mt-auto flex items-center gap-[22px] px-6 pb-6">
-          <ThemeToggle label={t.toggleTheme} bordered />
         </div>
       </MobileMenuToggle>
     </nav>

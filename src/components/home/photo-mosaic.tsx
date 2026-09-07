@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { getHeightVariant, type HeightVariant } from "@/lib/masonry";
 import type { Photo } from "@/lib/db/models";
 import { Lightbox } from "@/components/lightbox/lightbox";
+import { LoadingImage } from "@/components/media/loading-image";
 
 const HEIGHT_CLASSES: Record<HeightVariant, string> = {
   short: "h-32 sm:h-40 lg:h-70",
@@ -27,9 +27,9 @@ export function PhotoMosaic({ photos, alt }: { photos: Photo[]; alt: string }) {
               type="button"
               onClick={() => setOpenIndex(i)}
               aria-label={alt}
-              className="block h-full w-full cursor-pointer border-0 bg-transparent p-0"
+              className="relative block h-full w-full cursor-pointer border-0 bg-transparent p-0"
             >
-              <Image
+              <LoadingImage
                 src={photo.secureUrl}
                 alt={alt}
                 width={photo.width}

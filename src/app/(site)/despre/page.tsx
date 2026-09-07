@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { content as dict } from "@/lib/content";
 import { getSlotPhotos } from "@/lib/db/photos";
 import { PHOTOGRAPHER_PORTRAIT } from "@/lib/db/fixed-photos";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
 import { JsonLd } from "@/components/seo/json-ld";
+import { LoadingImage } from "@/components/media/loading-image";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -90,8 +90,8 @@ export default async function AboutPage() {
               </span>
             </div>
             {portrait && (
-              <div className="h-55 max-h-105 min-h-50 lg:h-[74vh]">
-                <Image
+              <div className="relative h-55 max-h-105 min-h-50 lg:h-[74vh]">
+                <LoadingImage
                   src={portrait.secureUrl}
                   alt={dict.seo.altFallback}
                   width={portrait.width}
@@ -144,8 +144,8 @@ export default async function AboutPage() {
       <div className="relative z-1 bg-bg">
         <section className="mx-auto max-w-225 px-6 pt-14 pb-20 lg:px-10 lg:pt-20 lg:pb-32.5">
           <div className="grid grid-cols-1 items-start gap-9 lg:grid-cols-[220px_1fr]">
-            <div className="h-55">
-              <Image
+            <div className="relative h-55">
+              <LoadingImage
                 src={bioPhoto.secureUrl}
                 alt={t.portraitAlt}
                 width={bioPhoto.width}

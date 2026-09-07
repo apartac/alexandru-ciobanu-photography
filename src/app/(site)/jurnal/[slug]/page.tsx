@@ -1,11 +1,11 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { content as dict } from "@/lib/content";
 import { getArticleBySlug } from "@/lib/db/articles";
 import { JsonLd } from "@/components/seo/json-ld";
+import { LoadingImage } from "@/components/media/loading-image";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildArticleMetaDescription } from "@/lib/seo/description";
 import { buildArticleImageAlt } from "@/lib/seo/alt-text";
@@ -67,7 +67,7 @@ export default async function ArticlePage({
     <>
       <JsonLd id="article-jsonld" data={articleJsonLd} />
       <div className="relative h-[64vh] min-h-95 overflow-hidden">
-        <Image
+        <LoadingImage
           src={article.coverImage.secureUrl}
           alt={buildArticleImageAlt(article)}
           fill

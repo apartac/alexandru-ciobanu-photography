@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
-import Image from "next/image";
 import { setLightboxOpen } from "./lightbox-visibility";
+import { LoadingImage } from "@/components/media/loading-image";
 
 export interface LightboxImage {
   src: string;
@@ -150,7 +150,14 @@ export function Lightbox({
       <div
         style={{ position: "absolute", top: 96, right: 16, bottom: 16, left: 16, pointerEvents: "none" }}
       >
-        <Image src={image.src} alt={image.alt} fill sizes="100vw" className="object-contain" />
+        <LoadingImage
+          src={image.src}
+          alt={image.alt}
+          fill
+          sizes="100vw"
+          className="object-contain"
+          placeholderClassName="text-white/60"
+        />
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Gallery } from "@/lib/db/models";
 import { buildGalleryImageAlt } from "@/lib/seo/alt-text";
+import { LoadingImage } from "@/components/media/loading-image";
 
 export function WorkGrid({ galleries }: { galleries: Gallery[] }) {
   return (
@@ -17,7 +17,7 @@ export function WorkGrid({ galleries }: { galleries: Gallery[] }) {
           >
             <div className="relative h-[32vh] min-h-40 overflow-hidden lg:h-[64vh] lg:min-h-95">
               {cover && (
-                <Image
+                <LoadingImage
                   src={cover.secureUrl}
                   alt={buildGalleryImageAlt(gallery)}
                   fill

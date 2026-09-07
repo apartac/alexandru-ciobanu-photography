@@ -12,8 +12,9 @@ vi.mock("next/cache", () => ({
   revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args),
 }));
 
-import { savePricingCategory } from "./actions";
+import { savePricingCategory, savePricingYear } from "./actions";
 import { getPricingPackages, getPricingFeatureRows, getAllPricingPackages } from "@/lib/db/pricing";
+import { getPricingYear } from "@/lib/db/settings";
 import { getDb } from "@/lib/db/get-db";
 import type { PricingCategoryMatrixInput } from "@/lib/validation/pricing";
 
@@ -48,7 +49,43 @@ beforeEach(async () => {
   const db = await getDb();
   await db.collection("pricingPackages").deleteMany({});
   await db.collection("pricingFeatureRows").deleteMany({});
+  await db.collection("settings").deleteMany({});
   await db.collection("rateLimits").deleteMany({});
+});
+
+function formDataWithYear(year: string): FormData {
+  const fd = new FormData();
+  fd.set("pricingYear", year);
+  return fd;
+}
+
+describe("savePricingYear", () => {
+  it("rejects when not authenticated", async () => {
+    authed = false;
+    await expect(savePricingYear({ status: "idle" }, formDataWithYear("2027"))).rejects.toThrow(
+      "UNAUTHORIZED",
+    );
+  });
+
+  it("saves the year and revalidates the public pages", async () => {
+    const result = await savePricingYear({ status: "idle" }, formDataWithYear("2027"));
+    expect(result).toEqual({ status: "success" });
+    expect(await getPricingYear()).toBe(2027);
+
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/foto");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/foto-video");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/admin/pricing");
+  });
+
+  it("rejects a non-numeric year", async () => {
+    const result = await savePricingYear({ status: "idle" }, formDataWithYear("not-a-year"));
+    expect(result.status).toBe("error");
+  });
+
+  it("rejects a year outside the allowed range", async () => {
+    const result = await savePricingYear({ status: "idle" }, formDataWithYear("1900"));
+    expect(result.status).toBe("error");
+  });
 });
 
 describe("savePricingCategory", () => {

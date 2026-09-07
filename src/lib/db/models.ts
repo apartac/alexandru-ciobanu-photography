@@ -129,6 +129,17 @@ export const SLOT_MAX_PHOTOS: Partial<Record<PhotoSlot, number>> = {
   "portrait-about": 1,
 };
 
+// Singleton document (fixed string _id, always "site") — a place for the
+// handful of values that are neither a list of records nor per-page copy,
+// just a single admin-editable number/flag shared across the site. Starts
+// with the one the pricing pages need (the year shown in "Pachete foto
+// pentru <year>"); getPricingYear falls back to DEFAULT_PRICING_YEAR before
+// this document exists at all, so no migration/seed is required.
+export interface SiteSettings {
+  _id: "site";
+  pricingYear: number;
+}
+
 export interface Contact {
   _id: ObjectId;
   name: string;

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import type { Photo } from "@/lib/db/models";
 import { Lightbox } from "@/components/lightbox/lightbox";
+import { LoadingImage } from "@/components/media/loading-image";
 
 // The gallery's own cover/hero image up top is a page-background element
 // (title overlaid on it) and stays non-interactive — only the photo grid
@@ -28,7 +28,7 @@ export function GalleryPhotoGrid({
             aria-label={alts[index]}
             className="relative block aspect-[4/5] overflow-hidden border-0 bg-transparent p-0"
           >
-            <Image
+            <LoadingImage
               src={image.secureUrl}
               alt={alts[index]}
               fill
