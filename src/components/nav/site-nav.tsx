@@ -7,12 +7,12 @@ const LEFT_LINKS = [
   { href: "/", key: "home" },
   { href: "/portofoliu", key: "portfolio" },
   { href: "/portofoliu-video", key: "videoPortfolio" },
-  { href: "/despre", key: "about" },
+  { href: "/foto-video", key: "photoVideo" },
 ] as const;
 
 const RIGHT_LINKS = [
   { href: "/foto", key: "photo" },
-  { href: "/foto-video", key: "photoVideo" },
+  { href: "/despre", key: "about" },
   { href: "/jurnal", key: "journal" },
   { href: "/contact", key: "contact" },
 ] as const;
