@@ -13,20 +13,20 @@ export const content: SiteContent = {
     journal: "Jurnal",
     contact: "Contact",
     logoTitle: "Alexandru Ciobanu",
-    logoSubtitle: "Fotografie de eveniment",
+    logoSubtitle: "Fotografie și film",
     toggleTheme: "Comută tema",
     menu: "Meniu",
   },
   footer: {
     tagline:
-      "Fotografie de eveniment, cu bază în Tămășeni, Neamț — disponibil oriunde se întâmplă momentul.",
+      "Fotografie și videografie eveniment, Roman, Suceava, Iași, Bacău, Piatra Neamț",
     navigate: "Navigare",
     contact: "Contact",
     follow: "Urmărește",
     address: "Tămășeni, județul Neamț",
   },
   home: {
-    heroTitleLines: ["Momente reale,", "prinse din mers"],
+    heroTitleLines: ["Scriem povești", "prin fotografie și film"],
     intro:
       "Un eveniment e o seară, câteva ore — și sute de momente care nu se repetă. Stau aproape, nu întrerup și fotografiez ce se întâmplă deja: o privire, lumina de pe scenă, o strângere de mână, oamenii care au venit special pentru asta.",
     allGalleries: "Toate galeriile",
@@ -42,13 +42,13 @@ export const content: SiteContent = {
     heroSubtitle: "Fotografi de evenimente · din 2014",
     heroBandTitle: "Fotografii oneste, făcute să reziste timpului.",
     heroBandLine1: "O echipă",
-    heroBandLine2: "cu o pasiune pentru fotografia de eveniment",
+    heroBandLine2: "cu o pasiune pentru fotografie și film",
     forMoreThan: "De peste",
     years: "ani",
     photographEvents: "fotografiem evenimentele pe care oamenii și le amintesc",
     capturingTitle: "Captez momentul",
     capturingParagraph1:
-      "Fotografia de eveniment nu e despre o singură poză bine expusă, ci despre o serie de imagini care povestesc întreaga zi. Caut echilibrul între ce se întâmplă de la sine și lumina care îl pune în valoare.",
+      "Fotografia și filmul de eveniment nu sunt despre o singură poză bine expusă, ci despre o serie de imagini care povestesc întreaga zi. Caut echilibrul între ce se întâmplă de la sine și lumina care îl pune în valoare.",
     capturingParagraph2:
       "Lucrez alături de soția mea, Mădălina, și de echipa noastră, cu același stil documentar: fotografiem de la distanță, fără să regizăm, lăsând oamenii să fie ei înșiși. Când e nevoie, ne implicăm pentru a găsi lumina și cadrul potrivit, mereu cu grijă să păstrăm personalitatea fiecăruia.",
     capturingParagraph3:
@@ -97,11 +97,11 @@ export const content: SiteContent = {
   },
   seo: {
     siteDescription:
-      "Fotografie de eveniment în Neamț și în toată țara — nunți, petreceri corporate, concerte.",
-    altFallback: "Fotografie de eveniment realizată de Alexandru Ciobanu",
+      "Fotografie și film în Neamț și în toată țara — nunți, petreceri corporate, concerte.",
+    altFallback: "Fotografie și film realizate de Alexandru Ciobanu",
     home: {
       description:
-        "Fotografie de eveniment în Neamț și în toată țara — nunți, petreceri corporate, concerte.",
+        "Fotografie și film în Neamț și în toată țara — nunți, petreceri corporate, concerte.",
     },
     about: {
       description:

@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default: "Alexandru Ciobanu — Fotografie de eveniment",
+      default: "Alexandru Ciobanu — Fotografie și film",
       template: "%s — Alexandru Ciobanu",
     },
     description: content.seo.siteDescription,
