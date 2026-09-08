@@ -58,6 +58,17 @@ const NAV_ITEMS = [
       </>
     ),
   },
+  {
+    href: "/admin/custom-offer",
+    label: "Ofertă personalizată",
+    icon: (
+      <>
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+        <path d="M14 2v6h6" />
+        <path d="m9 15 2 2 4-4" />
+      </>
+    ),
+  },
 ];
 
 export function SidebarNav() {

@@ -8,9 +8,23 @@ import { LoadingIcon } from "@/components/media/loading-icon";
 // a narrow screen then leaves the height pinned to that original pixel
 // value, so the video doesn't scale and its own control bar gets clipped at
 // the bottom. Stripping the attributes and absolutely-filling the
-// responsive aspect-ratio wrapper (see VideoGrid) fixes this regardless of
-// which service the iframe came from.
+// responsive aspect-ratio wrapper (see VideoGrid) fixes the width side of
+// that, but the wrapper still needs to be the RIGHT shape for this specific
+// video — VideoGrid's wrapper only sets a generic 16:9 default, which is too
+// short for a vertically-filmed video (its own control bar ends up clipped
+// again, just from the wrapper being too short this time). So before the
+// original width/height are stripped, read them to work out this video's
+// real aspect ratio and apply it to the wrapper directly — every card ends
+// up exactly as tall as its own video needs, instead of one fixed ratio
+// forced on every video regardless of orientation.
 function makeIframeResponsive(iframe: HTMLIFrameElement) {
+  const width = parseFloat(iframe.getAttribute("width") ?? "");
+  const height = parseFloat(iframe.getAttribute("height") ?? "");
+  const wrapper = iframe.closest<HTMLElement>("[data-video-card]");
+  if (wrapper && width > 0 && height > 0) {
+    wrapper.style.aspectRatio = `${width} / ${height}`;
+  }
+
   iframe.removeAttribute("width");
   iframe.removeAttribute("height");
   iframe.style.position = "absolute";
