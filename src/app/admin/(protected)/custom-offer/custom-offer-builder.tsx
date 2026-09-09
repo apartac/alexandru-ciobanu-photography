@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { generatePackagePdf } from "../pricing/pdf-actions";
 import { Field, fieldInputClass } from "@/components/admin/field";
+import { ExpandableField } from "@/components/admin/expandable-field";
 import type { PricingCategory } from "@/lib/db/models";
 
 export interface ClientOfferRow {
@@ -180,12 +181,7 @@ export function CustomOfferBuilder({
         </Field>
 
         <Field label="Preț pentru acest client">
-          <input
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            placeholder="ex. 1.500 €"
-            className={fieldInputClass}
-          />
+          <ExpandableField label="Preț pentru acest client" value={price} onChange={setPrice} placeholder="ex. 1.500 €" />
         </Field>
       </div>
 

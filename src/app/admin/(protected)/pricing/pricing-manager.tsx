@@ -28,9 +28,9 @@ function PricingYearEditor({ initialYear }: { initialYear: number }) {
   return (
     <form
       action={formAction}
-      className="mb-5 flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white p-4"
+      className="mb-5 flex flex-wrap items-center gap-2.5 rounded-lg border border-neutral-200 bg-white p-4"
     >
-      <label className="flex items-center gap-2.5 text-sm font-medium text-neutral-700">
+      <label className="flex flex-wrap items-center gap-2.5 text-sm font-medium text-neutral-700">
         Anul afișat pe paginile Foto / Foto Video
         <input
           type="number"

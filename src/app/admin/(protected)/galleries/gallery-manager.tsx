@@ -10,8 +10,9 @@ import {
   type GalleryFormState,
 } from "./actions";
 import { AdminModal } from "@/components/admin/admin-modal";
-import { Field, fieldInputClass } from "@/components/admin/field";
+import { Field } from "@/components/admin/field";
 import { FileField } from "@/components/admin/file-field";
+import { ExpandableField } from "@/components/admin/expandable-field";
 
 export interface ClientImage {
   publicId: string;
@@ -44,7 +45,7 @@ export function GalleryManager({ galleries }: { galleries: ClientGallery[] }) {
 
   return (
     <>
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 text-sm text-neutral-500">
           Galeriile afișate în pagina Portofoliu.
         </p>
@@ -57,8 +58,8 @@ export function GalleryManager({ galleries }: { galleries: ClientGallery[] }) {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <table className="w-full min-w-120 text-sm">
           <thead>
             <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
               <th className="px-4 py-2.5 font-medium">Galerie</th>
@@ -70,8 +71,8 @@ export function GalleryManager({ galleries }: { galleries: ClientGallery[] }) {
           <tbody>
             {galleries.map((gallery) => (
               <tr key={gallery.id} className="border-b border-neutral-100 last:border-0">
-                <td className="px-4 py-3 font-medium text-neutral-900">{gallery.title}</td>
-                <td className="px-4 py-3 text-neutral-500">
+                <td className="px-4 py-3 font-medium whitespace-nowrap text-neutral-900">{gallery.title}</td>
+                <td className="px-4 py-3 whitespace-nowrap text-neutral-500">
                   {gallery.category} · {gallery.location}
                 </td>
                 <td className="px-4 py-3 text-neutral-500">{gallery.images.length}</td>
@@ -117,21 +118,32 @@ export function GalleryManager({ galleries }: { galleries: ClientGallery[] }) {
   );
 }
 
+// The form still submits natively via a Server Action reading FormData
+// (saveGallery), so each field's current value rides along as a hidden
+// input — only the visible editing UI moved from a plain <input> to the
+// tap-to-open-a-modal ExpandableField.
 function GalleryFields({
   defaults,
 }: {
   defaults?: Pick<ClientGallery, "title" | "category" | "location">;
 }) {
+  const [title, setTitle] = useState(defaults?.title ?? "");
+  const [category, setCategory] = useState(defaults?.category ?? "");
+  const [location, setLocation] = useState(defaults?.location ?? "");
+
   return (
     <>
+      <input type="hidden" name="title" value={title} />
+      <input type="hidden" name="category" value={category} />
+      <input type="hidden" name="location" value={location} />
       <Field label="Titlu">
-        <input name="title" defaultValue={defaults?.title} required className={fieldInputClass} />
+        <ExpandableField label="Titlu" value={title} onChange={setTitle} required />
       </Field>
       <Field label="Categorie">
-        <input name="category" defaultValue={defaults?.category} required className={fieldInputClass} />
+        <ExpandableField label="Categorie" value={category} onChange={setCategory} required />
       </Field>
       <Field label="Locație">
-        <input name="location" defaultValue={defaults?.location} required className={fieldInputClass} />
+        <ExpandableField label="Locație" value={location} onChange={setLocation} required />
       </Field>
     </>
   );

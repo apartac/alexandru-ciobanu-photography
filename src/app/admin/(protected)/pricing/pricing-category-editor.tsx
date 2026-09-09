@@ -4,7 +4,8 @@ import { useActionState, useState, type FormEvent } from "react";
 import { savePricingCategory, type PricingMatrixFormState } from "./actions";
 import { generatePackagePdf } from "./pdf-actions";
 import { AdminModal } from "@/components/admin/admin-modal";
-import { Field, fieldInputClass, compactFieldInputClass } from "@/components/admin/field";
+import { Field, fieldInputClass } from "@/components/admin/field";
+import { ExpandableField } from "@/components/admin/expandable-field";
 import type { PricingCategory } from "@/lib/db/models";
 
 const CATEGORY_LABELS: Record<PricingCategory, string> = {
@@ -51,6 +52,17 @@ export function PricingCategoryEditor({
   const [packages, setPackages] = useState(initialPackages);
   const [editingPackage, setEditingPackage] = useState<EditorPackage | "new" | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  // The inline note input is only `compactFieldInputClass` (text-xs, sized
+  // for a dense table cell) — too small to comfortably type into, especially
+  // on mobile. Tapping it opens this larger editor instead of typing in
+  // place.
+  const [editingNote, setEditingNote] = useState<{
+    packageId: string;
+    rowId: string;
+    packageName: string;
+    rowLabel: string;
+    value: string;
+  } | null>(null);
   const [state, formAction, pending] = useActionState(savePricingCategory, initialState);
 
   function moveRow(index: number, direction: -1 | 1) {
@@ -274,12 +286,14 @@ export function PricingCategoryEditor({
               <tr key={row.clientId} className="border-b border-neutral-100 last:border-0">
                 <td className="px-3 py-2 align-top">
                   <div className="flex items-start gap-1">
-                    <input
-                      value={row.label}
-                      onChange={(e) => updateRowLabel(row.clientId, e.target.value)}
-                      placeholder="Etichetă rând"
-                      className={compactFieldInputClass}
-                    />
+                    <div className="w-32">
+                      <ExpandableField
+                        label="Etichetă rând"
+                        value={row.label}
+                        onChange={(label) => updateRowLabel(row.clientId, label)}
+                        placeholder="Etichetă rând"
+                      />
+                    </div>
                     <div className="flex flex-col">
                       <button
                         type="button"
@@ -322,12 +336,25 @@ export function PricingCategoryEditor({
                           inclus
                         </label>
                         {cell.included && (
-                          <input
-                            value={cell.note}
-                            onChange={(e) => updateCellNote(pkg.clientId, row.clientId, e.target.value)}
-                            placeholder="Notă (opțional)"
-                            className={compactFieldInputClass}
-                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingNote({
+                                packageId: pkg.clientId,
+                                rowId: row.clientId,
+                                packageName: pkg.name || "(fără nume)",
+                                rowLabel: row.label || "Rând fără etichetă",
+                                value: cell.note,
+                              })
+                            }
+                            className="rounded border border-dashed border-neutral-300 px-1.5 py-1 text-left text-xs hover:border-neutral-400 hover:bg-neutral-50"
+                          >
+                            {cell.note ? (
+                              <span className="text-neutral-700">{cell.note}</span>
+                            ) : (
+                              <span className="text-neutral-400">Notă (opțional)</span>
+                            )}
+                          </button>
                         )}
                       </div>
                     </td>
@@ -384,6 +411,52 @@ export function PricingCategoryEditor({
           onClose={() => setEditingPackage(null)}
           onSave={(fields) => savePackageFields(fields, editingPackage)}
         />
+      )}
+
+      {editingNote && (
+        <AdminModal
+          title={editingNote.rowLabel}
+          onClose={() => setEditingNote(null)}
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={() => setEditingNote(null)}
+                className="rounded-md border border-neutral-300 px-3.5 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+              >
+                Anulează
+              </button>
+              <button
+                type="submit"
+                form="note-editor-form"
+                className="rounded-md bg-neutral-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+              >
+                Salvează
+              </button>
+            </>
+          }
+        >
+          <form
+            id="note-editor-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateCellNote(editingNote.packageId, editingNote.rowId, editingNote.value);
+              setEditingNote(null);
+            }}
+            className="flex flex-col gap-3.5"
+          >
+            <p className="m-0 text-xs text-neutral-500">{editingNote.packageName}</p>
+            <textarea
+              autoFocus
+              value={editingNote.value}
+              onChange={(e) => setEditingNote((prev) => prev && { ...prev, value: e.target.value })}
+              rows={4}
+              maxLength={200}
+              placeholder="ex. minim 1500 fotografii"
+              className={`${fieldInputClass} resize-none`}
+            />
+          </form>
+        </AdminModal>
       )}
     </div>
   );
@@ -443,20 +516,16 @@ function PackageFieldsModal({
     >
       <form id="pricing-package-fields" onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <Field label="Nume">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className={fieldInputClass}
-          />
+          <ExpandableField label="Nume pachet" value={name} onChange={setName} required />
         </Field>
         <Field label="Descriere">
-          <textarea
+          <ExpandableField
+            label="Descriere pachet"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={setDescription}
+            multiline
+            rows={4}
             required
-            rows={2}
-            className={`${fieldInputClass} resize-y`}
           />
         </Field>
         <div className="flex gap-6">
@@ -470,12 +539,7 @@ function PackageFieldsModal({
           </label>
         </div>
         <Field label="Preț (afișat doar dacă e bifat mai sus)">
-          <input
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            placeholder="ex: 1.500 €"
-            className={fieldInputClass}
-          />
+          <ExpandableField label="Preț" value={price} onChange={setPrice} placeholder="ex: 1.500 €" />
         </Field>
       </form>
     </AdminModal>

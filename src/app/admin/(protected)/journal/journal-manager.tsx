@@ -6,6 +6,7 @@ import { saveArticle, deleteArticle, type ArticleFormState } from "./actions";
 import { AdminModal } from "@/components/admin/admin-modal";
 import { Field, fieldInputClass } from "@/components/admin/field";
 import { FileField } from "@/components/admin/file-field";
+import { ExpandableField } from "@/components/admin/expandable-field";
 
 export interface ClientArticle {
   id: string;
@@ -52,7 +53,7 @@ export function JournalManager({ articles }: { articles: ClientArticle[] }) {
 
   return (
     <>
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 text-sm text-neutral-500">
           Articolele afișate în pagina Jurnal.
         </p>
@@ -65,8 +66,8 @@ export function JournalManager({ articles }: { articles: ClientArticle[] }) {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <table className="w-full min-w-140 text-sm">
           <thead>
             <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
               <th className="px-4 py-2.5 font-medium">Titlu</th>
@@ -148,56 +149,15 @@ export function JournalManager({ articles }: { articles: ClientArticle[] }) {
           <form id="article-form" action={formAction} className="flex flex-col gap-3.5">
             {editing !== "new" && <input type="hidden" name="id" value={editing.id} />}
 
-            <Field label="Titlu">
+            <ArticleFields defaults={editing === "new" ? undefined : editing} />
+
+            <Field label="Dată">
               <input
-                name="title"
-                defaultValue={editing === "new" ? "" : editing.title}
+                type="date"
+                name="date"
+                defaultValue={editing === "new" ? "" : editing.dateInput}
                 required
                 className={fieldInputClass}
-              />
-            </Field>
-
-            <div className="flex gap-3.5">
-              <div className="flex-1">
-                <Field label="Categorie">
-                  <input
-                    name="category"
-                    defaultValue={editing === "new" ? "" : editing.category}
-                    required
-                    className={fieldInputClass}
-                  />
-                </Field>
-              </div>
-              <div className="flex-1">
-                <Field label="Dată">
-                  <input
-                    type="date"
-                    name="date"
-                    defaultValue={editing === "new" ? "" : editing.dateInput}
-                    required
-                    className={fieldInputClass}
-                  />
-                </Field>
-              </div>
-            </div>
-
-            <Field label="Extras (afișat în listă)">
-              <textarea
-                name="excerpt"
-                defaultValue={editing === "new" ? "" : editing.excerpt}
-                required
-                rows={2}
-                className={`${fieldInputClass} resize-y`}
-              />
-            </Field>
-
-            <Field label="Conținut (un paragraf per rând, separate printr-un rând gol)">
-              <textarea
-                name="bodyText"
-                defaultValue={editing === "new" ? "" : editing.bodyText}
-                required
-                rows={6}
-                className={`${fieldInputClass} resize-y`}
               />
             </Field>
 
@@ -220,6 +180,57 @@ export function JournalManager({ articles }: { articles: ClientArticle[] }) {
           </form>
         </AdminModal>
       )}
+    </>
+  );
+}
+
+// The form still submits natively via a Server Action reading FormData
+// (saveArticle), so each field's current value rides along as a hidden
+// input — only the visible editing UI moved from a plain <input>/<textarea>
+// to the tap-to-open-a-modal ExpandableField.
+function ArticleFields({
+  defaults,
+}: {
+  defaults?: Pick<ClientArticle, "title" | "category" | "excerpt" | "bodyText">;
+}) {
+  const [title, setTitle] = useState(defaults?.title ?? "");
+  const [category, setCategory] = useState(defaults?.category ?? "");
+  const [excerpt, setExcerpt] = useState(defaults?.excerpt ?? "");
+  const [bodyText, setBodyText] = useState(defaults?.bodyText ?? "");
+
+  return (
+    <>
+      <input type="hidden" name="title" value={title} />
+      <input type="hidden" name="category" value={category} />
+      <input type="hidden" name="excerpt" value={excerpt} />
+      <input type="hidden" name="bodyText" value={bodyText} />
+      <Field label="Titlu">
+        <ExpandableField label="Titlu" value={title} onChange={setTitle} required />
+      </Field>
+      <Field label="Categorie">
+        <ExpandableField label="Categorie" value={category} onChange={setCategory} required />
+      </Field>
+      <Field label="Extras (afișat în listă)">
+        <ExpandableField
+          label="Extras (afișat în listă)"
+          value={excerpt}
+          onChange={setExcerpt}
+          multiline
+          rows={3}
+          required
+        />
+      </Field>
+      <Field label="Conținut (un paragraf per rând, separate printr-un rând gol)">
+        <ExpandableField
+          label="Conținut articolului"
+          value={bodyText}
+          onChange={setBodyText}
+          multiline
+          rows={10}
+          required
+          helperText="Un paragraf per rând, separate printr-un rând gol."
+        />
+      </Field>
     </>
   );
 }

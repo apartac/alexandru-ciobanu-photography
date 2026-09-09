@@ -8,7 +8,8 @@ import {
   type VideoItemFormState,
 } from "./actions";
 import { AdminModal } from "@/components/admin/admin-modal";
-import { Field, fieldInputClass } from "@/components/admin/field";
+import { Field } from "@/components/admin/field";
+import { ExpandableField } from "@/components/admin/expandable-field";
 
 export interface ClientVideoItem {
   id: string;
@@ -63,7 +64,7 @@ export function VideoPortfolioManager({ items: initialItems }: { items: ClientVi
 
   return (
     <>
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 text-sm text-neutral-500">
           Video-urile afișate în pagina Portofoliu Video. Fiecare intrare e un cod de embed lipit
           din contul VidFlow (secțiunea „Embed on Website” a galeriei video).
@@ -77,8 +78,8 @@ export function VideoPortfolioManager({ items: initialItems }: { items: ClientVi
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <table className="w-full min-w-140 text-sm">
           <thead>
             <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
               <th className="px-4 py-2.5 font-medium">Titlu</th>
@@ -89,7 +90,7 @@ export function VideoPortfolioManager({ items: initialItems }: { items: ClientVi
           <tbody>
             {items.map((item, index) => (
               <tr key={item.id} className="border-b border-neutral-100 last:border-0">
-                <td className="px-4 py-3 font-medium text-neutral-900">{item.title}</td>
+                <td className="px-4 py-3 font-medium whitespace-nowrap text-neutral-900">{item.title}</td>
                 <td className="max-w-100 truncate px-4 py-3 text-neutral-500">{item.embedCode}</td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   <button
@@ -170,6 +171,8 @@ function VideoItemForm({
   onSaved: (item: ClientVideoItem) => void;
 }) {
   const [state, formAction, pending] = useActionState(saveVideoItem, initialState);
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [embedCode, setEmbedCode] = useState(item?.embedCode ?? "");
 
   const [handled, setHandled] = useState(state);
   if (state !== handled) {
@@ -206,17 +209,21 @@ function VideoItemForm({
     >
       <form id="video-item-form" action={formAction} className="flex flex-col gap-3.5">
         {item && <input type="hidden" name="id" value={item.id} />}
+        <input type="hidden" name="title" value={title} />
+        <input type="hidden" name="embedCode" value={embedCode} />
         <Field label="Titlu">
-          <input name="title" defaultValue={item?.title} required className={fieldInputClass} />
+          <ExpandableField label="Titlu" value={title} onChange={setTitle} required />
         </Field>
         <Field label="Cod de embed (din „Embed on Website” — VidFlow)">
-          <textarea
-            name="embedCode"
-            defaultValue={item?.embedCode}
+          <ExpandableField
+            label="Cod de embed"
+            value={embedCode}
+            onChange={setEmbedCode}
+            multiline
+            rows={10}
             required
-            rows={6}
+            monospace
             placeholder="Lipește aici codul de embed generat de VidFlow pentru acest video."
-            className={`${fieldInputClass} font-mono text-xs`}
           />
         </Field>
         {state.status === "error" && <span className="text-xs text-red-600">{state.message}</span>}

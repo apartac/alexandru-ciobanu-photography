@@ -71,7 +71,7 @@ const NAV_ITEMS = [
   },
 ];
 
-export function SidebarNav() {
+export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
@@ -82,6 +82,7 @@ export function SidebarNav() {
           <Link
             key={item.href}
             href={item.href}
+            onClick={onNavigate}
             className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium ${
               active
                 ? "bg-neutral-900 text-white"
