@@ -92,5 +92,6 @@ export interface SiteContent {
     fotoVideo: { description: string };
     journal: { description: string };
     gallery: { descriptionSuffix: string };
+    googleSiteVerification: string;
   };
 }

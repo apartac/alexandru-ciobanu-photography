@@ -57,6 +57,9 @@ export async function generateMetadata(): Promise<Metadata> {
           ]
         : undefined,
     },
+    verification: {
+      google: content.seo.googleSiteVerification,
+    },
   };
 }
 

@@ -127,5 +127,6 @@ export const content: SiteContent = {
     gallery: {
       descriptionSuffix: "fotografii oneste, fără poze regizate, semnate Alexandru Ciobanu.",
     },
+    googleSiteVerification: "google2a1c97a0d53253f2",
   },
 };
