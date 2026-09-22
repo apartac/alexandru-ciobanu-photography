@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
 import { getArticleBySlug } from "@/lib/db/articles";
 import { JsonLd } from "@/components/seo/json-ld";
 import { LoadingImage } from "@/components/media/loading-image";
@@ -49,7 +49,7 @@ export default async function ArticlePage({
 
   if (!article) notFound();
 
-  const t = dict.article;
+  const t = content.article;
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -58,8 +58,8 @@ export default async function ArticlePage({
     description: article.excerpt,
     image: [article.coverImage.secureUrl],
     datePublished: article.date.toISOString(),
-    author: { "@type": "Person", name: "Alexandru Ciobanu" },
-    publisher: { "@type": "ProfessionalService", name: "Alexandru Ciobanu Fotografie" },
+    author: { "@type": "Person", name: content.business.personName },
+    publisher: { "@type": "ProfessionalService", name: content.business.name },
     mainEntityOfPage: `${getSiteUrl()}/jurnal/${article.slug}`,
   };
 

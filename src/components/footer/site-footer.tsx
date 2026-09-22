@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 
 const NAV_LINKS = [
   { href: "/portofoliu", key: "portfolio" },
@@ -9,14 +10,11 @@ const NAV_LINKS = [
   { href: "/jurnal", key: "journal" },
 ] as const;
 
-const SOCIAL_LINKS = [
-  { label: "Instagram", href: "https://www.instagram.com/alexandruciobanuphotography/" },
-  { label: "Facebook", href: "https://www.facebook.com/alexandruciobanuphotography" },
-];
-
-export function SiteFooter() {
+export async function SiteFooter() {
+  const editable = await getEditableContent();
   const nav = content.nav;
   const t = content.footer;
+  const business = content.business;
   const year = new Date().getFullYear();
 
   return (
@@ -33,7 +31,7 @@ export function SiteFooter() {
             {nav.logoTitle}
           </Link>
           <p className="max-w-[30ch] text-base leading-[1.7] font-light text-muted">
-            {t.tagline}
+            {editable.footer.tagline}
           </p>
         </div>
 
@@ -49,26 +47,26 @@ export function SiteFooter() {
         <div className="flex flex-col gap-4">
           <span className="eyebrow text-muted">{t.contact}</span>
           <a
-            href="mailto:alexandruciobanuphotography@gmail.com"
+            href={`mailto:${editable.business.email}`}
             className="self-start border-b border-border4 pb-2 text-lg font-light"
           >
-            alexandruciobanuphotography@gmail.com
+            {editable.business.email}
           </a>
           <a
-            href="tel:+40736864192"
+            href={`tel:${editable.business.phoneE164}`}
             className="self-start border-b border-border4 pb-2 text-lg font-light"
           >
-            +40 736 864 192
+            {editable.business.phoneDisplay}
           </a>
-          <span className="text-xs tracking-[0.2em] text-muted uppercase">{t.address}</span>
+          <span className="text-xs tracking-[0.2em] text-muted uppercase">{editable.footer.address}</span>
         </div>
 
         <div className="flex flex-col gap-4">
           <span className="eyebrow text-muted">{t.follow}</span>
-          {SOCIAL_LINKS.map(({ label, href }) => (
+          {business.socialLinks.map(({ label, url }) => (
             <a
               key={label}
-              href={href}
+              href={url}
               target="_blank"
               rel="noopener noreferrer"
               className="text-base font-light"

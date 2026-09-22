@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 import { getSlotPhotos } from "@/lib/db/photos";
 import { getVideoItems } from "@/lib/db/video-items";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
@@ -9,13 +10,14 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     path: "/portofoliu-video",
-    title: dict.nav.videoPortfolio,
-    description: dict.seo.videoPortfolio.description,
+    title: content.nav.videoPortfolio,
+    description: content.seo.videoPortfolio.description,
   });
 }
 
 export default async function VideoPortfolioPage() {
-  const [heroPhotos, items] = await Promise.all([
+  const [editable, heroPhotos, items] = await Promise.all([
+    getEditableContent(),
     getSlotPhotos("hero-video-portfolio"),
     getVideoItems(),
   ]);
@@ -24,9 +26,9 @@ export default async function VideoPortfolioPage() {
     <>
       <AtmosphereHero
         images={heroPhotos}
-        alt={dict.seo.altFallback}
-        title={dict.nav.videoPortfolio}
-        subtitle={dict.videoPortfolio.heroSubtitle}
+        alt={content.seo.altFallback}
+        title={content.nav.videoPortfolio}
+        subtitle={editable.videoPortfolio.heroSubtitle}
       />
 
       <div className="relative z-1 bg-bg">

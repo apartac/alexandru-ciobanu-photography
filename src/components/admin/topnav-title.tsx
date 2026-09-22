@@ -9,6 +9,7 @@ const TITLES: [prefix: string, title: string][] = [
   ["/admin/photos", "Fotografii — fundal & homepage"],
   ["/admin/video-portfolio", "Portofoliu Video"],
   ["/admin/custom-offer", "Ofertă personalizată pentru client"],
+  ["/admin/content", "Texte site"],
 ];
 
 export function TopnavTitle() {

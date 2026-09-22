@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 import { getSlotPhotos } from "@/lib/db/photos";
 import { getTestimonials } from "@/lib/db/testimonials";
 import { HomeHero } from "@/components/hero/home-hero";
@@ -16,26 +17,27 @@ export async function generateMetadata(): Promise<Metadata> {
   const heroPhoto = heroPhotos[0];
   return buildPageMetadata({
     path: "/",
-    description: dict.seo.home.description,
+    description: content.seo.home.description,
     image: heroPhoto
       ? {
           url: heroPhoto.secureUrl,
           width: heroPhoto.width,
           height: heroPhoto.height,
-          alt: dict.seo.altFallback,
+          alt: content.seo.altFallback,
         }
       : undefined,
   });
 }
 
 export default async function HomePage() {
-  const t = dict.home;
-  const [heroPhotos, mosaicPhotos, testimonials, cookieStore] = await Promise.all([
+  const [editable, heroPhotos, mosaicPhotos, testimonials, cookieStore] = await Promise.all([
+    getEditableContent(),
     getSlotPhotos("hero-home"),
     getSlotPhotos("mosaic-home"),
     getTestimonials("home"),
     cookies(),
   ]);
+  const t = editable.home;
   // Deciding here rather than in the browser is what keeps the loader from
   // arriving after the page it's meant to cover: no cookie means the overlay
   // ships inside the HTML and is opaque from the first paint, and a returning
@@ -46,7 +48,7 @@ export default async function HomePage() {
     <>
       {showIntro && <IntroLoader />}
 
-      <HomeHero images={heroPhotos} alt={dict.seo.altFallback} titleLines={t.heroTitleLines} />
+      <HomeHero images={heroPhotos} alt={content.seo.altFallback} titleLines={t.heroTitleLines} />
 
       <div className="relative z-1 bg-bg">
         <section className="mx-auto max-w-245 px-6 py-27.5 lg:px-10">
@@ -64,10 +66,10 @@ export default async function HomePage() {
         </section>
 
         <section className="relative pb-10 sm:px-10">
-          <PhotoMosaic photos={mosaicPhotos} alt={dict.seo.altFallback} />
+          <PhotoMosaic photos={mosaicPhotos} alt={content.seo.altFallback} />
           <div className="flex justify-center pt-10">
             <Link href="/portofoliu" className="eyebrow">
-              {t.allGalleries}
+              {content.home.allGalleries}
             </Link>
           </div>
         </section>
@@ -79,21 +81,21 @@ export default async function HomePage() {
           </h2>
           <div className="mt-12 grid gap-px bg-border sm:grid-cols-2">
             <div className="flex flex-col items-start gap-4 bg-bg2 p-9 outline -outline-offset-1 outline-accent">
-              <span className="text-xl font-light text-accent">{dict.nav.photoVideo}</span>
+              <span className="text-xl font-light text-accent">{content.nav.photoVideo}</span>
               <p className="m-0 text-sm leading-[1.7] font-light text-muted2">
                 {t.photoVideoPackageDescription}
               </p>
               <Link href="/foto-video" className="text-link mt-2">
-                {t.viewPackages}
+                {content.home.viewPackages}
               </Link>
             </div>
             <div className="flex flex-col items-start gap-4 bg-bg p-9 outline -outline-offset-1 outline-border3">
-              <span className="text-xl font-light">{dict.nav.photo}</span>
+              <span className="text-xl font-light">{content.nav.photo}</span>
               <p className="m-0 text-sm leading-[1.7] font-light text-muted2">
                 {t.photoPackageDescription}
               </p>
               <Link href="/foto" className="text-link mt-2">
-                {t.viewPackages}
+                {content.home.viewPackages}
               </Link>
             </div>
           </div>

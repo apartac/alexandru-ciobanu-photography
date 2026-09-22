@@ -3,38 +3,40 @@ import { SiteFooter } from "@/components/footer/site-footer";
 import { CustomCursor } from "@/components/cursor/custom-cursor";
 import { WhatsAppButton } from "@/components/whatsapp/whatsapp-button";
 import { JsonLd } from "@/components/seo/json-ld";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 import { PHOTOGRAPHER_PORTRAIT } from "@/lib/db/fixed-photos";
 import { getSiteUrl } from "@/lib/site-url";
 
-const BUSINESS_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: "Alexandru Ciobanu Fotografie",
-  image: PHOTOGRAPHER_PORTRAIT.secureUrl,
-  url: getSiteUrl(),
-  telephone: "+40736864192",
-  email: "alexandruciobanuphotography@gmail.com",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Tămășeni",
-    addressRegion: "Neamț",
-    addressCountry: "RO",
-  },
-  areaServed: "RO",
-  sameAs: [
-    "https://www.instagram.com/alexandruciobanuphotography/",
-    "https://www.facebook.com/alexandruciobanuphotography",
-  ],
-};
-
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const { business: editableBusiness } = await getEditableContent();
+  const business = content.business;
+
+  const businessJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: business.name,
+    image: PHOTOGRAPHER_PORTRAIT.secureUrl,
+    url: getSiteUrl(),
+    telephone: editableBusiness.phoneE164,
+    email: editableBusiness.email,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: business.addressLocality,
+      addressRegion: business.addressRegion,
+      addressCountry: business.addressCountry,
+    },
+    areaServed: "RO",
+    sameAs: business.socialLinks.map((link) => link.url),
+  };
+
   return (
     <div className="contents site-cursor-active">
-      <JsonLd id="business-jsonld" data={BUSINESS_JSON_LD} />
+      <JsonLd id="business-jsonld" data={businessJsonLd} />
       <SiteNav />
       <main className="flex-1">{children}</main>
       <SiteFooter />
-      <WhatsAppButton />
+      <WhatsAppButton phoneE164={editableBusiness.phoneE164} />
       <CustomCursor />
     </div>
   );

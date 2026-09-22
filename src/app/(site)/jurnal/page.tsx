@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 import { getSlotPhotos } from "@/lib/db/photos";
 import { getArticles } from "@/lib/db/articles";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
@@ -9,13 +10,14 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     path: "/jurnal",
-    title: dict.nav.journal,
-    description: dict.seo.journal.description,
+    title: content.nav.journal,
+    description: content.seo.journal.description,
   });
 }
 
 export default async function JournalPage() {
-  const [heroPhotos, articles] = await Promise.all([
+  const [editable, heroPhotos, articles] = await Promise.all([
+    getEditableContent(),
     getSlotPhotos("hero-journal"),
     getArticles(),
   ]);
@@ -24,9 +26,9 @@ export default async function JournalPage() {
     <>
       <AtmosphereHero
         images={heroPhotos}
-        alt={dict.seo.altFallback}
-        title={dict.nav.journal}
-        subtitle={dict.journal.heroSubtitle}
+        alt={content.seo.altFallback}
+        title={content.nav.journal}
+        subtitle={editable.journal.heroSubtitle}
       />
 
       <div className="relative z-1 bg-bg">

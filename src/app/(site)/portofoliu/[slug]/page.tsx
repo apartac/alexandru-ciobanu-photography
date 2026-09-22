@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
 import { getGalleryBySlug } from "@/lib/db/galleries";
 import { JsonLd } from "@/components/seo/json-ld";
 import { GalleryPhotoGrid } from "@/components/work/gallery-photo-grid";
@@ -25,7 +25,7 @@ export async function generateMetadata({
   return buildPageMetadata({
     path: `/portofoliu/${gallery.slug}`,
     title: gallery.title,
-    description: buildGalleryMetaDescription(gallery, dict.seo.gallery.descriptionSuffix),
+    description: buildGalleryMetaDescription(gallery, content.seo.gallery.descriptionSuffix),
     image: cover
       ? {
           url: cover.secureUrl,
@@ -52,7 +52,7 @@ export default async function GalleryPage({
     "@context": "https://schema.org",
     "@type": "ImageGallery",
     name: gallery.title,
-    description: buildGalleryMetaDescription(gallery, dict.seo.gallery.descriptionSuffix),
+    description: buildGalleryMetaDescription(gallery, content.seo.gallery.descriptionSuffix),
     url: `${getSiteUrl()}/portofoliu/${gallery.slug}`,
     image: gallery.images.map((image) => image.secureUrl),
   };
@@ -97,7 +97,7 @@ export default async function GalleryPage({
 
         <div className="mt-14 flex justify-center">
           <Link href="/portofoliu" className="text-link">
-            {dict.work.backToPortfolio}
+            {content.work.backToPortfolio}
           </Link>
         </div>
       </div>

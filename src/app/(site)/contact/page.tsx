@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 import { ContactForm } from "@/components/contact/contact-form";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const editable = await getEditableContent();
   return buildPageMetadata({
     path: "/contact",
-    title: dict.nav.contact,
-    description: dict.contact.intro,
+    title: content.nav.contact,
+    description: editable.contact.intro,
   });
 }
 
 export default async function ContactPage() {
-  const t = dict.contact;
+  const editable = await getEditableContent();
+  const t = editable.contact;
+  const business = editable.business;
 
   return (
     <section className="flex min-h-screen items-center px-6 pt-30 pb-20 lg:px-10 lg:pt-37.5 lg:pb-30">
@@ -34,24 +38,24 @@ export default async function ContactPage() {
           </p>
           <div className="mt-2 flex flex-col gap-4.5">
             <a
-              href="mailto:alexandruciobanuphotography@gmail.com"
+              href={`mailto:${business.email}`}
               className="self-start border-b border-border4 pb-2 text-lg font-light"
             >
-              alexandruciobanuphotography@gmail.com
+              {business.email}
             </a>
             <a
-              href="tel:+40736864192"
+              href={`tel:${business.phoneE164}`}
               className="self-start border-b border-border4 pb-2 text-lg font-light"
             >
-              +40 736 864 192
+              {business.phoneDisplay}
             </a>
             <span className="text-xs tracking-[0.2em] text-muted uppercase">
-              {dict.footer.address}
+              {editable.footer.address}
             </span>
           </div>
         </div>
 
-        <ContactForm labels={t} />
+        <ContactForm labels={content.contact} />
       </div>
     </section>
   );

@@ -1,3 +1,9 @@
+// Static, compile-time copy: navigation, buttons/links, form labels,
+// aria-labels, SEO/meta and structured-data identity fields — UI chrome and
+// technical text with no direct "content" impact for a visitor, so it isn't
+// exposed in the admin's text editor (see src/lib/content/editable-content.ts
+// for the fields that are). Kept here, centralized, so it isn't duplicated
+// as inline literals across files.
 export interface SiteContent {
   nav: {
     home: string;
@@ -14,52 +20,20 @@ export interface SiteContent {
     menu: string;
   };
   footer: {
-    tagline: string;
     navigate: string;
     contact: string;
     follow: string;
-    address: string;
   };
   home: {
-    heroTitleLines: string[];
-    intro: string;
     allGalleries: string;
-    packagesEyebrow: string;
-    packagesTitle: string;
-    photoPackageDescription: string;
-    photoVideoPackageDescription: string;
     viewPackages: string;
   };
   about: {
-    heroSubtitle: string;
-    heroBandTitle: string;
-    heroBandLine1: string;
-    heroBandLine2: string;
-    forMoreThan: string;
-    years: string;
-    photographEvents: string;
-    capturingTitle: string;
-    capturingParagraph1: string;
-    capturingParagraph2: string;
-    capturingParagraph3: string;
-    forCouples: string;
-    honestImages: string;
-    bioParagraph: string;
-    goodFitTitle: string;
-    goodFitParagraph: string;
     startConversation: string;
-    portraitAlt: string;
   };
   work: {
-    heroSubtitle: string;
     loadMore: string;
     backToPortfolio: string;
-  };
-  videoPortfolio: {
-    heroSubtitle: string;
-  };
-  journal: {
-    heroSubtitle: string;
   };
   article: {
     backToJournal: string;
@@ -69,8 +43,6 @@ export interface SiteContent {
     cta: string;
   };
   contact: {
-    title: string;
-    intro: string;
     nameLabel: string;
     emailLabel: string;
     phoneLabel: string;
@@ -93,5 +65,18 @@ export interface SiteContent {
     journal: { description: string };
     gallery: { descriptionSuffix: string };
     googleSiteVerification: string;
+  };
+  // Business identity used in structured data (JSON-LD) — not shown to
+  // visitors directly, so kept static rather than admin-editable. The
+  // contact details visitors actually see (email/phone) live in
+  // EditableContent["business"] instead.
+  business: {
+    name: string;
+    personName: string;
+    jobTitle: string;
+    addressLocality: string;
+    addressRegion: string;
+    addressCountry: string;
+    socialLinks: { label: string; url: string }[];
   };
 }

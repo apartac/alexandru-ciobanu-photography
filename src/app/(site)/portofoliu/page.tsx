@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 import { getSlotPhotos } from "@/lib/db/photos";
 import { getGalleries } from "@/lib/db/galleries";
 import { getTestimonials } from "@/lib/db/testimonials";
@@ -10,13 +11,14 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     path: "/portofoliu",
-    title: dict.nav.portfolio,
-    description: dict.seo.portfolio.description,
+    title: content.nav.portfolio,
+    description: content.seo.portfolio.description,
   });
 }
 
 export default async function WorkPage() {
-  const [heroPhotos, galleries, closingQuotes] = await Promise.all([
+  const [editable, heroPhotos, galleries, closingQuotes] = await Promise.all([
+    getEditableContent(),
     getSlotPhotos("hero-portfolio"),
     getGalleries(),
     getTestimonials("work"),
@@ -27,9 +29,9 @@ export default async function WorkPage() {
     <>
       <AtmosphereHero
         images={heroPhotos}
-        alt={dict.seo.altFallback}
-        title={dict.nav.portfolio}
-        subtitle={dict.work.heroSubtitle}
+        alt={content.seo.altFallback}
+        title={content.nav.portfolio}
+        subtitle={editable.work.heroSubtitle}
       />
 
       <div className="relative z-1 bg-bg">
@@ -40,7 +42,7 @@ export default async function WorkPage() {
           {galleries.length > 6 && (
             <div className="mt-16 text-center">
               <button type="button" className="btn-outline">
-                {dict.work.loadMore}
+                {content.work.loadMore}
               </button>
             </div>
           )}

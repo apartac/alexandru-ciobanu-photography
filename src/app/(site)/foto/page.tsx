@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
+import { interpolate } from "@/lib/content/interpolate";
 import { getSlotPhotos } from "@/lib/db/photos";
 import { getPricingPackages, getPricingFeatureRows } from "@/lib/db/pricing";
 import { getPricingYear } from "@/lib/db/settings";
@@ -12,44 +14,45 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     path: "/foto",
-    title: dict.nav.photo,
-    description: dict.seo.foto.description,
+    title: content.nav.photo,
+    description: content.seo.foto.description,
   });
 }
 
 export default async function PhotoPricingPage() {
-  const [heroPhotos, rows, packages, steps, pricingYear] = await Promise.all([
+  const [editable, heroPhotos, rows, packages, steps, pricingYear] = await Promise.all([
+    getEditableContent(),
     getSlotPhotos("hero-photo"),
     getPricingFeatureRows("foto"),
     getPricingPackages("foto"),
     getProcessSteps(),
     getPricingYear(),
   ]);
+  const t = editable.foto;
 
   return (
     <>
       <AtmosphereHero
         images={heroPhotos}
-        alt={dict.seo.altFallback}
-        title={dict.nav.photo}
-        subtitle={`Pachete foto pentru ${pricingYear}`}
+        alt={content.seo.altFallback}
+        title={content.nav.photo}
+        subtitle={interpolate(t.subtitleTemplate, { pricingYear })}
       />
 
       <div className="relative z-1 bg-bg">
         <section className="pt-20 px-10 pb-30">
           <div className="mx-auto max-w-300">
             <p className="m-0 max-w-[52ch] text-base leading-[1.8] font-light text-muted" style={{ textWrap: "pretty" }}>
-              Pachete foto pentru {pricingYear}. Fiecare eveniment e diferit — scrie-mi și
-              facem un pachet potrivit lui.
+              {interpolate(t.intro, { pricingYear })}
             </p>
 
             <div className="mt-16">
-              <PricingTable rows={rows} packages={packages} ctaLabel={dict.pricing.cta} />
+              <PricingTable rows={rows} packages={packages} ctaLabel={content.pricing.cta} />
             </div>
 
             <div className="mt-20">
               <h2 className="m-0 mb-6 text-xl font-normal tracking-[0.04em]">
-                Cum lucrăm
+                {t.processHeading}
               </h2>
               <ProcessSteps steps={steps} />
             </div>

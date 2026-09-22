@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { content as dict } from "@/lib/content";
+import { content } from "@/lib/content";
+import { getEditableContent } from "@/lib/db/editable-content";
 import { getSlotPhotos } from "@/lib/db/photos";
 import { PHOTOGRAPHER_PORTRAIT } from "@/lib/db/fixed-photos";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
@@ -10,45 +11,47 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const editable = await getEditableContent();
   return buildPageMetadata({
     path: "/despre",
-    title: dict.nav.about,
-    description: dict.seo.about.description,
+    title: content.nav.about,
+    description: content.seo.about.description,
     image: {
       url: PHOTOGRAPHER_PORTRAIT.secureUrl,
       width: PHOTOGRAPHER_PORTRAIT.width,
       height: PHOTOGRAPHER_PORTRAIT.height,
-      alt: dict.about.portraitAlt,
+      alt: editable.about.portraitAlt,
     },
   });
 }
 
-const PERSON_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Alexandru Ciobanu",
-  jobTitle: "Fotograf de evenimente",
-  image: PHOTOGRAPHER_PORTRAIT.secureUrl,
-  url: `${getSiteUrl()}/despre`,
-  worksFor: { "@type": "ProfessionalService", name: "Alexandru Ciobanu Fotografie" },
-};
-
 export default async function AboutPage() {
-  const t = dict.about;
-  const [heroSlides, portraitPhotos] = await Promise.all([
+  const [editable, heroSlides, portraitPhotos] = await Promise.all([
+    getEditableContent(),
     getSlotPhotos("hero-about"),
     getSlotPhotos("portrait-about"),
   ]);
+  const t = editable.about;
   const portrait = portraitPhotos[0];
   const bioPhoto = PHOTOGRAPHER_PORTRAIT;
 
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: content.business.personName,
+    jobTitle: content.business.jobTitle,
+    image: PHOTOGRAPHER_PORTRAIT.secureUrl,
+    url: `${getSiteUrl()}/despre`,
+    worksFor: { "@type": "ProfessionalService", name: content.business.name },
+  };
+
   return (
     <>
-      <JsonLd id="person-jsonld" data={PERSON_JSON_LD} />
+      <JsonLd id="person-jsonld" data={personJsonLd} />
       <AtmosphereHero
         images={heroSlides}
-        alt={dict.seo.altFallback}
-        title={dict.nav.about}
+        alt={content.seo.altFallback}
+        title={content.nav.about}
         subtitle={t.heroSubtitle}
       />
 
@@ -82,7 +85,7 @@ export default async function AboutPage() {
                 className="font-extralight"
                 style={{ fontSize: "clamp(72px,10vw,128px)", lineHeight: 0.9, letterSpacing: "-0.03em" }}
               >
-                12
+                {t.yearsCount}
               </span>
               <span className="text-xl font-light">{t.years}</span>
               <span className="mt-4.5 text-base font-light text-muted2">
@@ -93,7 +96,7 @@ export default async function AboutPage() {
               <div className="relative h-55 max-h-105 min-h-50 lg:h-[74vh]">
                 <LoadingImage
                   src={portrait.secureUrl}
-                  alt={dict.seo.altFallback}
+                  alt={content.seo.altFallback}
                   width={portrait.width}
                   height={portrait.height}
                   sizes="(min-width: 1024px) 32vw, 100vw"
@@ -131,7 +134,9 @@ export default async function AboutPage() {
           className="m-0 font-extralight text-[oklch(0.985_0_0)] italic"
           style={{ fontSize: "clamp(22px,2.4vw,32px)", letterSpacing: "-0.01em" }}
         >
-          Autentic <span className="not-italic font-light">și</span> rafinat
+          {t.authenticHeadingPart1}{" "}
+          <span className="not-italic font-light">{t.authenticHeadingEmphasis}</span>{" "}
+          {t.authenticHeadingPart2}
         </h2>
         <p className="mt-4.5 text-sm font-light tracking-[0.02em] text-[oklch(0.9_0_0)] italic">
           {t.forCouples}
@@ -156,7 +161,7 @@ export default async function AboutPage() {
             </div>
             <div>
               <h2 className="m-0 mb-5 text-2xl font-extralight tracking-[-0.01em]">
-                Alexandru &amp; Mădălina Ciobanu
+                {t.coupleNames}
               </h2>
               <p className="text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
                 {t.bioParagraph}
@@ -186,7 +191,7 @@ export default async function AboutPage() {
             {t.goodFitParagraph}
           </p>
           <Link href="/contact" className="mt-1.5 text-link text-[oklch(0.985_0_0)]">
-            {t.startConversation}
+            {content.about.startConversation}
           </Link>
         </div>
       </section>

@@ -9,10 +9,11 @@ import {
 
 // Fixed bottom-right, stays put while scrolling — opens a WhatsApp chat
 // with the real business number. wa.me links use the international number
-// with no "+", spaces, or leading 0.
-const WHATSAPP_NUMBER = "40736864192";
-
-export function WhatsAppButton() {
+// with no "+", spaces, or leading 0. The number is a prop (not a local
+// constant) so it always matches the admin-editable business phone shown
+// elsewhere on the site (footer, contact page) rather than risking drift
+// between two copies of the same number.
+export function WhatsAppButton({ phoneE164 }: { phoneE164: string }) {
   // Hidden while a Lightbox is open (see lightbox-visibility.ts) — a real
   // conditional `return null`, not a CSS rule, so there's no risk of it
   // losing to this component's own inline styles.
@@ -23,9 +24,11 @@ export function WhatsAppButton() {
   );
   if (lightboxOpen) return null;
 
+  const whatsappNumber = phoneE164.replace(/\D/g, "");
+
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_NUMBER}`}
+      href={`https://wa.me/${whatsappNumber}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Scrie pe WhatsApp"
