@@ -6,6 +6,7 @@ import { getGalleries } from "@/lib/db/galleries";
 import { getTestimonials } from "@/lib/db/testimonials";
 import { AtmosphereHero } from "@/components/hero/atmosphere-hero";
 import { WorkGrid } from "@/components/work/work-grid";
+import { ClosingQuoteCarousel } from "@/components/testimonials/closing-quote-carousel";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +24,6 @@ export default async function WorkPage() {
     getGalleries(),
     getTestimonials("work"),
   ]);
-  const closingQuote = closingQuotes[0];
 
   return (
     <>
@@ -49,22 +49,11 @@ export default async function WorkPage() {
         </section>
       </div>
 
-      {closingQuote && (
-        <section className="flex min-h-screen flex-col items-end justify-end px-6 pb-6 text-right lg:px-16 lg:pb-16">
-          <blockquote
-            className="m-0 max-w-205 font-extralight text-[oklch(0.985_0_0)]"
-            style={{
-              fontSize: "clamp(20px,2.4vw,30px)",
-              lineHeight: 1.55,
-              letterSpacing: "-0.01em",
-              textWrap: "pretty",
-            }}
-          >
-            &bdquo;{closingQuote.text}&rdquo;
-          </blockquote>
-          <p className="mt-6 text-[10.5px] font-medium tracking-[0.3em] text-[oklch(0.9_0_0)] uppercase">
-            {closingQuote.author}
-          </p>
+      {closingQuotes.length > 0 && (
+        <section className="flex min-h-screen flex-col items-end justify-end px-6 pb-6 lg:px-16 lg:pb-16">
+          <ClosingQuoteCarousel
+            quotes={closingQuotes.map((quote) => ({ text: quote.text, author: quote.author }))}
+          />
         </section>
       )}
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCarouselIndex } from "./use-carousel-index";
 
 export interface TestimonialItem {
   text: string;
@@ -14,16 +14,7 @@ export function TestimonialCarousel({
   items: TestimonialItem[];
   intervalMs?: number;
 }) {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (items.length < 2) return;
-    const id = setInterval(
-      () => setIndex((i) => (i + 1) % items.length),
-      intervalMs,
-    );
-    return () => clearInterval(id);
-  }, [items.length, intervalMs]);
+  const index = useCarouselIndex(items.length, intervalMs);
 
   if (items.length === 0) return null;
 

@@ -80,6 +80,26 @@ const NAV_ITEMS = [
       </>
     ),
   },
+  {
+    href: "/admin/testimonials",
+    label: "Testimoniale",
+    icon: (
+      <>
+        <path d="M3 21c3 0 7-2 7-7V5H4v9h4c0 3-2 5-5 5" />
+        <path d="M14 21c3 0 7-2 7-7V5h-6v9h4c0 3-2 5-5 5" />
+      </>
+    ),
+  },
+  {
+    href: "/admin/process-steps",
+    label: "Cum lucrăm",
+    icon: (
+      <>
+        <path d="m9 11 3 3L22 4" />
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      </>
+    ),
+  },
 ];
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
