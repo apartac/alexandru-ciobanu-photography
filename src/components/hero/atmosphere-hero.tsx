@@ -3,8 +3,8 @@ import type { Photo } from "@/lib/db/models";
 
 // The full-viewport hero used by every non-home page (About, Portfolio,
 // Foto, Foto Video, Journal): shared atmosphere photos + the page name in
-// the site's handwriting accent font, bottom-right, with a short supporting
-// line underneath.
+// the site's handwriting accent font, centred on the screen, with a short
+// supporting line underneath.
 export function AtmosphereHero({
   images,
   alt,
@@ -30,10 +30,10 @@ export function AtmosphereHero({
         </CrossfadeSlideshow>
       </div>
       <div className="relative h-screen">
-        <div className="pointer-events-none absolute right-6 bottom-10 left-6 flex flex-col items-end gap-3 text-right">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
           <span
             className="font-script text-[oklch(0.985_0_0)]"
-            style={{ fontSize: "clamp(48px,7.5vw,120px)", fontWeight: 400, lineHeight: 1 }}
+            style={{ fontSize: "clamp(64px,10vw,165px)", fontWeight: 400, lineHeight: 1 }}
           >
             {title}
           </span>

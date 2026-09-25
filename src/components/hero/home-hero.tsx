@@ -24,11 +24,11 @@ export function HomeHero({
           />
         </CrossfadeSlideshow>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-6.5 px-6 pb-20.5 text-center">
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6.5 px-6 text-center">
         <h1
           className="m-0 font-script text-[oklch(0.985_0_0)]"
           style={{
-            fontSize: "clamp(40px,6.4vw,104px)",
+            fontSize: "clamp(56px,8.6vw,140px)",
             fontWeight: 400,
             lineHeight: 1,
             letterSpacing: "0",
