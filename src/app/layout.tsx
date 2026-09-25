@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Roboto, Dancing_Script, Cormorant_Garamond } from "next/font/google";
+import { Roboto, Imperial_Script, Newsreader } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { content } from "@/lib/content";
@@ -13,18 +13,21 @@ const roboto = Roboto({
   weight: ["200", "300", "400", "500"],
 });
 
-const dancingScript = Dancing_Script({
-  variable: "--font-dancing-script",
+// A formal calligraphic accent — used sparingly, like a signature: the hero
+// page-title flourish (AtmosphereHero, HomeHero), the gallery-detail title
+// (/portofoliu/[slug]), and the admin logo mark. Ships in a single weight
+// (400) only — there is no bold/black cut to request.
+const imperialScript = Imperial_Script({
+  variable: "--font-imperial-script",
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "400",
 });
 
-// Used for the recurring page-title flourish on non-home hero sections
-// (Despre/Portofoliu/Foto/Foto Video/Jurnal) — an elegant editorial serif
-// in place of the cursive script, closer to the site's documentary/honest
-// tone than a decorative handwriting font.
-const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-cormorant",
+// Long-form reading copy (about-page body, journal article body, pull
+// quotes/testimonials) — a warm literary serif distinct from Roboto, which
+// stays reserved for nav/buttons/labels and short UI text.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin", "latin-ext"],
   weight: ["300", "400", "500"],
   style: ["normal", "italic"],
@@ -83,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ro"
-      className={`${roboto.variable} ${dancingScript.variable} ${cormorantGaramond.variable} h-full antialiased`}
+      className={`${roboto.variable} ${imperialScript.variable} ${newsreader.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col font-sans">

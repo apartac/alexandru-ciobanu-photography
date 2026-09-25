@@ -38,8 +38,8 @@
   --color-border4: var(--border4);
   --color-accent: var(--accent);
   --font-sans: var(--font-roboto);
-  --font-script: var(--font-dancing-script);
-  --font-display: var(--font-cormorant);
+  --font-script: var(--font-imperial-script);
+  --font-serif: var(--font-newsreader);
 }
 
 /*

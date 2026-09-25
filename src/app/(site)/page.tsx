@@ -53,7 +53,7 @@ export default async function HomePage() {
       <div className="relative z-1 bg-bg">
         <section className="mx-auto max-w-245 px-6 py-27.5 lg:px-10">
           <p
-            className="m-0 font-extralight"
+            className="m-0 font-serif font-extralight"
             style={{
               fontSize: "clamp(20px,2.3vw,30px)",
               lineHeight: 1.6,

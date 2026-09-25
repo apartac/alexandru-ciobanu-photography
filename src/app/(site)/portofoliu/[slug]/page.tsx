@@ -82,7 +82,7 @@ export default async function GalleryPage({
           <span className="eyebrow text-[oklch(0.9_0_0)]">{meta}</span>
           <h1
             className="mt-4 font-script text-[oklch(0.985_0_0)]"
-            style={{ fontSize: "clamp(40px,6vw,96px)", lineHeight: 1, fontWeight: 700 }}
+            style={{ fontSize: "clamp(40px,6vw,96px)", lineHeight: 1, fontWeight: 400 }}
           >
             {gallery.title}
           </h1>

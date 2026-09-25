@@ -26,12 +26,12 @@ export function HomeHero({
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-6.5 px-6 pb-20.5 text-center">
         <h1
-          className="m-0 font-display text-[oklch(0.985_0_0)] italic"
+          className="m-0 font-script text-[oklch(0.985_0_0)]"
           style={{
             fontSize: "clamp(40px,6.4vw,104px)",
-            fontWeight: 500,
+            fontWeight: 400,
             lineHeight: 1,
-            letterSpacing: "-0.02em",
+            letterSpacing: "0",
             textWrap: "balance",
           }}
         >

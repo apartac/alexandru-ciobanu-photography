@@ -115,15 +115,15 @@ export default async function AboutPage() {
             {t.capturingTitle}
           </h2>
           <p
-            className="mt-6.5 font-light"
+            className="mt-6.5 font-serif font-light"
             style={{ fontSize: "20px", lineHeight: 1.6, letterSpacing: "-0.01em", textWrap: "pretty" }}
           >
             {t.capturingParagraph1}
           </p>
-          <p className="mt-6.5 text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
+          <p className="mt-6.5 font-serif text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
             {t.capturingParagraph2}
           </p>
-          <p className="mt-5.5 text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
+          <p className="mt-5.5 font-serif text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
             {t.capturingParagraph3}
           </p>
         </section>
@@ -163,7 +163,7 @@ export default async function AboutPage() {
               <h2 className="m-0 mb-5 text-2xl font-extralight tracking-[-0.01em]">
                 {t.coupleNames}
               </h2>
-              <p className="text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
+              <p className="font-serif text-[17px] leading-[1.8] font-light text-muted2" style={{ textWrap: "pretty" }}>
                 {t.bioParagraph}
               </p>
             </div>
@@ -185,7 +185,7 @@ export default async function AboutPage() {
             {t.goodFitTitle}
           </h2>
           <p
-            className="m-0 max-w-[52ch] font-light text-[oklch(0.9_0_0)]"
+            className="m-0 max-w-[52ch] font-serif font-light text-[oklch(0.9_0_0)]"
             style={{ fontSize: "16px", lineHeight: 1.8, textWrap: "pretty" }}
           >
             {t.goodFitParagraph}

@@ -23,11 +23,11 @@ export function TestimonialCarousel({
       {items.map((testimonial, i) => (
         <blockquote
           key={testimonial.author}
-          className="absolute inset-0 m-0 transition-opacity duration-1200 ease-in-out"
+          className="absolute inset-0 m-0 font-serif italic transition-opacity duration-1200 ease-in-out"
           style={{
             opacity: i === index ? 1 : 0,
             fontSize: "clamp(22px,2.6vw,34px)",
-            fontWeight: 200,
+            fontWeight: 300,
             lineHeight: 1.55,
             letterSpacing: "-0.01em",
             textWrap: "pretty",
