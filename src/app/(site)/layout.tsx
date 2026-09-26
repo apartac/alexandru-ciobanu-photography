@@ -31,7 +31,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <div className="contents site-cursor-active">
+    <div className="contents font-serif site-cursor-active">
       <JsonLd id="business-jsonld" data={businessJsonLd} />
       <SiteNav />
       <main className="flex-1">{children}</main>

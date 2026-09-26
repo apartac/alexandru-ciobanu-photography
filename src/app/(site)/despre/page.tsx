@@ -56,13 +56,14 @@ export default async function AboutPage() {
       />
 
       <div className="relative z-1 bg-bg">
-        <section className="px-6 py-20 text-center lg:px-10 lg:py-32.5">
+        <section className="px-6 py-14 text-center lg:px-10 lg:py-20">
           <h1
-            className="mx-auto max-w-[16ch] font-extralight"
+            className="mx-auto max-w-[16ch] font-script"
             style={{
-              fontSize: "clamp(30px,3.6vw,50px)",
+              fontSize: "clamp(36px,4.4vw,60px)",
+              fontWeight: 400,
               lineHeight: 1.2,
-              letterSpacing: "-0.02em",
+              letterSpacing: "0",
               textWrap: "balance",
             }}
           >
@@ -75,8 +76,8 @@ export default async function AboutPage() {
           </p>
         </section>
 
-        <section className="px-6 pb-20 lg:px-10 lg:pb-32.5">
-          <div className="mx-auto grid max-w-350 grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(220px,32%)_1fr]">
+        <section className="px-6 pb-14 lg:px-10 lg:pb-20">
+          <div className="mx-auto grid max-w-350 grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(220px,32%)_1fr]">
             <div className="flex flex-col gap-1">
               <span className="text-[13px] font-light tracking-[0.1em] text-muted uppercase">
                 {t.forMoreThan}
@@ -107,7 +108,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-225 px-6 pb-20 lg:px-10 lg:pb-32.5">
+        <section className="mx-auto max-w-225 px-6 pb-14 lg:px-10 lg:pb-20">
           <h2
             className="m-0 font-extralight"
             style={{ fontSize: "clamp(28px,3.2vw,44px)", letterSpacing: "-0.02em" }}
@@ -129,25 +130,25 @@ export default async function AboutPage() {
         </section>
       </div>
 
-      <section className="px-6 py-20 text-center lg:px-10 lg:py-32.5">
+      <section className="px-6 py-14 text-center lg:px-10 lg:py-20">
         <h2
-          className="m-0 font-extralight text-[oklch(0.985_0_0)] italic"
+          className="m-0 font-extralight text-fg italic"
           style={{ fontSize: "clamp(22px,2.4vw,32px)", letterSpacing: "-0.01em" }}
         >
           {t.authenticHeadingPart1}{" "}
           <span className="not-italic font-light">{t.authenticHeadingEmphasis}</span>{" "}
           {t.authenticHeadingPart2}
         </h2>
-        <p className="mt-4.5 text-sm font-light tracking-[0.02em] text-[oklch(0.9_0_0)] italic">
+        <p className="mt-4.5 text-sm font-light tracking-[0.02em] text-muted italic">
           {t.forCouples}
         </p>
-        <p className="mt-1.5 text-sm font-light tracking-[0.02em] text-[oklch(0.9_0_0)] italic">
+        <p className="mt-1.5 text-sm font-light tracking-[0.02em] text-muted italic">
           {t.honestImages}
         </p>
       </section>
 
       <div className="relative z-1 bg-bg">
-        <section className="mx-auto max-w-225 px-6 pt-14 pb-20 lg:px-10 lg:pt-20 lg:pb-32.5">
+        <section className="mx-auto max-w-225 px-6 pt-10 pb-14 lg:px-10 lg:pt-14 lg:pb-20">
           <div className="grid grid-cols-1 items-start gap-9 lg:grid-cols-[220px_1fr]">
             <div className="relative h-55">
               <LoadingImage
@@ -171,10 +172,10 @@ export default async function AboutPage() {
         </section>
       </div>
 
-      <section className="px-6 py-20 text-center lg:px-10 lg:py-32.5">
+      <section className="px-6 py-14 text-center lg:px-10 lg:py-20">
         <div className="mx-auto flex max-w-190 flex-col items-center gap-6.5">
           <h2
-            className="m-0 font-extralight text-[oklch(0.985_0_0)]"
+            className="m-0 font-extralight text-fg"
             style={{
               fontSize: "clamp(28px,3.2vw,44px)",
               lineHeight: 1.2,
@@ -185,12 +186,12 @@ export default async function AboutPage() {
             {t.goodFitTitle}
           </h2>
           <p
-            className="m-0 max-w-[52ch] font-serif font-light text-[oklch(0.9_0_0)]"
+            className="m-0 max-w-[52ch] font-serif font-light text-muted"
             style={{ fontSize: "16px", lineHeight: 1.8, textWrap: "pretty" }}
           >
             {t.goodFitParagraph}
           </p>
-          <Link href="/contact" className="mt-1.5 text-link text-[oklch(0.985_0_0)]">
+          <Link href="/contact" className="mt-1.5 text-link">
             {content.about.startConversation}
           </Link>
         </div>

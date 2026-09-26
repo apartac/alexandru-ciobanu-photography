@@ -16,7 +16,7 @@
 :root[data-theme="light"] {
   --bg: oklch(0.985 0 0);
   --bg2: oklch(0.94 0 0);
-  --fg: oklch(0.145 0 0);
+  --fg: #484848;
   --muted: oklch(0.45 0 0);
   --muted2: oklch(0.32 0 0);
   --border: oklch(0 0 0 / 0.1);
@@ -39,7 +39,7 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-roboto);
   --font-script: var(--font-imperial-script);
-  --font-serif: var(--font-newsreader);
+  --font-serif: var(--font-cormorant);
 }
 
 /*
@@ -79,6 +79,19 @@
     background: var(--accent);
     color: var(--bg);
   }
+}
+
+/*
+ * Blanket bold for all public-site text. Unlayered (like the `a { color }`
+ * reset above) so it beats the font-light/font-extralight/etc. utilities
+ * scattered across every site component, without editing each one. Scoped to
+ * .site-cursor-active (src/app/(site)/layout.tsx's root) so the admin panel
+ * is unaffected, and excludes .font-script — Imperial Script only ships a
+ * 400 cut, so forcing 700 on it would fall back to the browser's synthetic
+ * ("faux") bold, which distorts calligraphic strokes.
+ */
+.site-cursor-active *:not(.font-script) {
+  font-weight: 700 !important;
 }
 
 @keyframes fadeUp {

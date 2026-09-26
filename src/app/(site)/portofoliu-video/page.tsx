@@ -32,7 +32,7 @@ export default async function VideoPortfolioPage() {
       />
 
       <div className="relative z-1 bg-bg">
-        <section className="px-6 pt-14 pb-20 lg:px-10 lg:pt-20 lg:pb-30">
+        <section className="px-6 pt-10 pb-14 lg:px-10 lg:pt-14 lg:pb-20">
           <VideoGrid items={items} />
         </section>
       </div>

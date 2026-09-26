@@ -25,7 +25,7 @@ export function ClosingQuoteCarousel({ quotes }: { quotes: ClosingQuote[] }) {
           style={{ opacity: i === index ? 1 : 0 }}
         >
           <blockquote
-            className="m-0 font-extralight text-[oklch(0.985_0_0)]"
+            className="m-0 font-extralight text-fg"
             style={{
               fontSize: "clamp(20px,2.4vw,30px)",
               lineHeight: 1.55,
@@ -35,7 +35,7 @@ export function ClosingQuoteCarousel({ quotes }: { quotes: ClosingQuote[] }) {
           >
             &bdquo;{quote.text}&rdquo;
           </blockquote>
-          <p className="mt-6 text-[10.5px] font-medium tracking-[0.3em] text-[oklch(0.9_0_0)] uppercase">
+          <p className="mt-6 text-[10.5px] font-medium tracking-[0.3em] text-muted uppercase">
             {quote.author}
           </p>
         </div>

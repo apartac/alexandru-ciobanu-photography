@@ -32,7 +32,7 @@ export default async function JournalPage() {
       />
 
       <div className="relative z-1 bg-bg">
-        <section className="pt-20 px-10 pb-30">
+        <section className="px-6 pt-14 pb-16 lg:px-10 lg:pt-20 lg:pb-20">
           <div className="mx-auto max-w-275">
             <JournalList articles={articles} />
           </div>

@@ -51,7 +51,7 @@ export default async function HomePage() {
       <HomeHero images={heroPhotos} alt={content.seo.altFallback} titleLines={t.heroTitleLines} />
 
       <div className="relative z-1 bg-bg">
-        <section className="mx-auto max-w-245 px-6 py-27.5 lg:px-10">
+        <section className="mx-auto max-w-245 px-6 py-16 lg:px-10 lg:py-20">
           <p
             className="m-0 font-serif font-extralight"
             style={{
@@ -74,7 +74,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-245 px-6 py-20 lg:px-10 lg:py-27.5">
+        <section className="mx-auto max-w-245 px-6 py-14 lg:px-10 lg:py-20">
           <span className="eyebrow text-muted">{t.packagesEyebrow}</span>
           <h2 className="m-0 mt-3 max-w-[24ch] font-extralight" style={{ fontSize: "clamp(28px,3.2vw,44px)", letterSpacing: "-0.02em" }}>
             {t.packagesTitle}
@@ -101,7 +101,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-225 px-6 py-65 text-center lg:px-10">
+        <section className="mx-auto max-w-225 px-6 py-20 text-center lg:px-10 lg:py-28">
           <TestimonialCarousel
             items={testimonials.map((testimonial) => ({
               text: testimonial.text,

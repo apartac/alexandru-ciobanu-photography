@@ -86,11 +86,12 @@ export default async function ArticlePage({
             {article.category}
           </span>
           <h1
-            className="mt-4 font-extralight text-[oklch(0.985_0_0)]"
+            className="mt-4 font-script text-[oklch(0.985_0_0)]"
             style={{
-              fontSize: "clamp(28px,4vw,56px)",
+              fontSize: "clamp(36px,5.4vw,72px)",
+              fontWeight: 400,
               lineHeight: 1.15,
-              letterSpacing: "-0.02em",
+              letterSpacing: "0",
               textWrap: "balance",
             }}
           >
@@ -103,7 +104,7 @@ export default async function ArticlePage({
       </div>
 
       <div className="bg-bg">
-        <article className="mx-auto max-w-190 px-6 pt-16 pb-24 lg:px-10 lg:pt-24 lg:pb-35">
+        <article className="mx-auto max-w-190 px-6 pt-12 pb-16 lg:px-10 lg:pt-16 lg:pb-20">
           <p
             className="m-0 mb-8 font-serif text-xl leading-[1.6] font-light tracking-[-0.01em]"
             style={{ textWrap: "pretty" }}

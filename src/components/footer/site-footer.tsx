@@ -18,8 +18,8 @@ export async function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-bg px-6 pt-24 lg:px-10 lg:pt-32">
-      <div className="grid grid-cols-1 gap-16 pb-20 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <footer className="border-t border-border bg-bg px-6 pt-16 lg:px-10 lg:pt-20">
+      <div className="grid grid-cols-1 gap-10 pb-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-12">
         <div className="flex flex-col gap-5">
           {/* Doubles as the site's only entry point to /admin — no visible
               "Admin" link elsewhere in the footer, by design. */}

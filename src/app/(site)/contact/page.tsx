@@ -19,15 +19,16 @@ export default async function ContactPage() {
   const business = editable.business;
 
   return (
-    <section className="flex min-h-screen items-center px-6 pt-30 pb-20 lg:px-10 lg:pt-37.5 lg:pb-30">
-      <div className="mx-auto grid w-full max-w-300 grid-cols-1 gap-12 lg:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] lg:gap-20">
+    <section className="flex min-h-screen items-center px-6 pt-20 pb-16 lg:px-10 lg:pt-24 lg:pb-20">
+      <div className="mx-auto grid w-full max-w-300 grid-cols-1 gap-10 lg:grid-cols-[repeat(auto-fit,minmax(320px,1fr))] lg:gap-16">
         <div className="flex flex-col gap-8">
           <h1
-            className="m-0 font-extralight"
+            className="m-0 font-script"
             style={{
-              fontSize: "clamp(30px,3.6vw,52px)",
+              fontSize: "clamp(38px,4.6vw,64px)",
+              fontWeight: 400,
               lineHeight: 1.15,
-              letterSpacing: "-0.02em",
+              letterSpacing: "0",
               textWrap: "balance",
             }}
           >

@@ -35,12 +35,12 @@ export default async function WorkPage() {
       />
 
       <div className="relative z-1 bg-bg">
-        <section className="pt-14 pb-20 lg:pt-20 lg:pb-30">
+        <section className="pt-10 pb-14 lg:pt-14 lg:pb-20">
           <div className="px-6 lg:px-10">
             <WorkGrid galleries={galleries} />
           </div>
           {galleries.length > 6 && (
-            <div className="mt-16 text-center">
+            <div className="mt-10 text-center">
               <button type="button" className="btn-outline">
                 {content.work.loadMore}
               </button>

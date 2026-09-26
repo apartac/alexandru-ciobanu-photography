@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Roboto, Imperial_Script, Newsreader } from "next/font/google";
+import { Roboto, Imperial_Script, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { content } from "@/lib/content";
@@ -7,15 +7,18 @@ import { getSlotPhotos } from "@/lib/db/photos";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
+// Admin panel only now — the public site overrides to font-serif
+// (Cormorant Garamond) at its own layout root. Kept as the app-wide default
+// so the admin UI stays on a plain, non-editorial font stack.
 const roboto = Roboto({
   variable: "--font-roboto",
   subsets: ["latin", "latin-ext"],
   weight: ["200", "300", "400", "500"],
 });
 
-// A formal calligraphic accent — used sparingly, like a signature: the hero
-// page-title flourish (AtmosphereHero, HomeHero), the gallery-detail title
-// (/portofoliu/[slug]), and the admin logo mark. Ships in a single weight
+// A formal calligraphic accent — used sparingly, for page-level titles only:
+// the hero page-title flourish (AtmosphereHero, HomeHero), the gallery-detail
+// and article titles, and the admin logo mark. Ships in a single weight
 // (400) only — there is no bold/black cut to request.
 const imperialScript = Imperial_Script({
   variable: "--font-imperial-script",
@@ -23,13 +26,14 @@ const imperialScript = Imperial_Script({
   weight: "400",
 });
 
-// Long-form reading copy (about-page body, journal article body, pull
-// quotes/testimonials) — a warm literary serif distinct from Roboto, which
-// stays reserved for nav/buttons/labels and short UI text.
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+// The public site's general-purpose font — every UI/body element that isn't
+// a page title (see imperialScript above). Applied at src/app/(site)/layout.tsx
+// via the `font-serif` utility so it cascades to nav/buttons/labels/copy
+// without touching the admin panel's Roboto default.
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400", "500", "700"],
   style: ["normal", "italic"],
 });
 
@@ -86,7 +90,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ro"
-      className={`${roboto.variable} ${imperialScript.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${roboto.variable} ${imperialScript.variable} ${cormorantGaramond.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col font-sans">

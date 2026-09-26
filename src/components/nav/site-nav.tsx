@@ -24,7 +24,7 @@ export function SiteNav() {
     <nav className="fixed inset-x-0 top-0 z-100 grid grid-cols-1 items-center gap-6 bg-linear-to-b from-bg/85 to-bg/0 px-6 py-3 lg:grid-cols-[1fr_auto_1fr] lg:px-10 lg:py-5.5">
       <div className="hidden items-center justify-end gap-[22px] lg:flex">
         {LEFT_LINKS.map(({ href, key }) => (
-          <Link key={href} href={href} className="eyebrow">
+          <Link key={href} href={href} className="eyebrow text-fg">
             {t[key]}
           </Link>
         ))}
@@ -34,7 +34,7 @@ export function SiteNav() {
         href="/"
         className="flex flex-col items-start justify-self-start gap-[3px] lg:items-center lg:justify-self-center"
       >
-        <span className="text-[15px] font-normal tracking-[0.22em] whitespace-nowrap uppercase">
+        <span className="text-[15px] font-normal tracking-[0.22em] whitespace-nowrap text-fg uppercase">
           {t.logoTitle}
         </span>
         <span className="text-[9.5px] font-normal tracking-[0.3em] text-muted uppercase">
@@ -45,7 +45,7 @@ export function SiteNav() {
       <div className="hidden items-center justify-between gap-[30px] lg:flex">
         <div className="flex items-center justify-start gap-[22px]">
           {RIGHT_LINKS.map(({ href, key }) => (
-            <Link key={href} href={href} className="eyebrow">
+            <Link key={href} href={href} className="eyebrow text-fg">
               {t[key]}
             </Link>
           ))}

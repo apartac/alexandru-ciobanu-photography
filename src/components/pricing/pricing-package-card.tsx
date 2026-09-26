@@ -49,7 +49,7 @@ export function PricingPackageCard({
         )}
       </div>
       <p
-        className={`m-0 text-[13px] leading-[1.6] font-light ${
+        className={`m-0 text-[15px] leading-[1.6] font-light ${
           pkg.featured ? "text-muted2" : "text-muted"
         }`}
       >
@@ -57,7 +57,7 @@ export function PricingPackageCard({
       </p>
       <div className={`h-px ${pkg.featured ? "bg-border2" : "bg-border"}`} />
       {comparedToName && (
-        <p className="m-0 text-[13px] leading-[1.6] font-light text-muted underline decoration-accent decoration-1 underline-offset-4">
+        <p className="m-0 text-[15px] leading-[1.6] font-light text-muted underline decoration-accent decoration-1 underline-offset-4">
           Tot ce are <span className="text-fg">{comparedToName}</span>
           {items.length > 0 ? ", plus:" : "."}
         </p>

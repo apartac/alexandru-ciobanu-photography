@@ -40,17 +40,17 @@ export default async function PhotoVideoPricingPage() {
       />
 
       <div className="relative z-1 bg-bg">
-        <section className="pt-20 px-10 pb-30">
+        <section className="px-6 pt-14 pb-16 lg:px-10 lg:pt-20 lg:pb-20">
           <div className="mx-auto max-w-300">
             <p className="m-0 max-w-[52ch] text-base leading-[1.8] font-light text-muted" style={{ textWrap: "pretty" }}>
               {interpolate(t.intro, { pricingYear })}
             </p>
 
-            <div className="mt-16">
+            <div className="mt-10">
               <PricingTable rows={rows} packages={packages} ctaLabel={content.pricing.cta} />
             </div>
 
-            <div className="mt-20">
+            <div className="mt-14">
               <h2 className="m-0 mb-6 text-xl font-normal tracking-[0.04em]">
                 {t.processHeading}
               </h2>
