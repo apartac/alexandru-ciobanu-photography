@@ -55,7 +55,7 @@ export default async function HomePage() {
           <p
             className="m-0 font-serif font-extralight"
             style={{
-              fontSize: "clamp(20px,2.3vw,30px)",
+              fontSize: "clamp(22px,2.3vw,30px)",
               lineHeight: 1.6,
               letterSpacing: "-0.01em",
               textWrap: "pretty",
@@ -82,7 +82,7 @@ export default async function HomePage() {
           <div className="mt-12 grid gap-px bg-border sm:grid-cols-2">
             <div className="flex flex-col items-start gap-4 bg-bg2 p-9 outline -outline-offset-1 outline-accent">
               <span className="text-xl font-light text-accent">{content.nav.photoVideo}</span>
-              <p className="m-0 text-sm leading-[1.7] font-light text-muted2">
+              <p className="m-0 text-base leading-[1.7] font-light text-muted2 lg:text-sm">
                 {t.photoVideoPackageDescription}
               </p>
               <Link href="/foto-video" className="text-link mt-2">
@@ -91,7 +91,7 @@ export default async function HomePage() {
             </div>
             <div className="flex flex-col items-start gap-4 bg-bg p-9 outline -outline-offset-1 outline-border3">
               <span className="text-xl font-light">{content.nav.photo}</span>
-              <p className="m-0 text-sm leading-[1.7] font-light text-muted2">
+              <p className="m-0 text-base leading-[1.7] font-light text-muted2 lg:text-sm">
                 {t.photoPackageDescription}
               </p>
               <Link href="/foto" className="text-link mt-2">

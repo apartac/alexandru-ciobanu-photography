@@ -106,7 +106,7 @@ export default async function ArticlePage({
       <div className="bg-bg">
         <article className="mx-auto max-w-190 px-6 pt-12 pb-16 lg:px-10 lg:pt-16 lg:pb-20">
           <p
-            className="m-0 mb-8 font-serif text-xl leading-[1.6] font-light tracking-[-0.01em]"
+            className="m-0 mb-8 font-serif text-[22px] leading-[1.6] lg:text-xl font-light tracking-[-0.01em]"
             style={{ textWrap: "pretty" }}
           >
             {article.excerpt}
@@ -114,7 +114,7 @@ export default async function ArticlePage({
           {article.body.map((paragraph) => (
             <p
               key={paragraph}
-              className="m-0 mb-6.5 font-serif text-[17px] leading-[1.85] font-light text-muted2"
+              className="m-0 mb-6.5 font-serif text-[19px] leading-[1.85] lg:text-[17px] font-light text-muted2"
               style={{ textWrap: "pretty" }}
             >
               {paragraph}

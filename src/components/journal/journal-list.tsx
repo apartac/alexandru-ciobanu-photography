@@ -32,7 +32,7 @@ export function JournalList({ articles }: { articles: Article[] }) {
               {article.title}
             </span>
             <span
-              className="text-sm leading-[1.7] font-light text-muted"
+              className="text-base leading-[1.7] font-light text-muted lg:text-sm"
               style={{ textWrap: "pretty" }}
             >
               {article.excerpt}

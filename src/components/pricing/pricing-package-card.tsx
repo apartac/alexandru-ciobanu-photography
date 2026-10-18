@@ -49,7 +49,7 @@ export function PricingPackageCard({
         )}
       </div>
       <p
-        className={`m-0 text-[15px] leading-[1.6] font-light ${
+        className={`m-0 text-[17px] lg:text-[15px] leading-[1.6] font-light ${
           pkg.featured ? "text-muted2" : "text-muted"
         }`}
       >
@@ -57,13 +57,13 @@ export function PricingPackageCard({
       </p>
       <div className={`h-px ${pkg.featured ? "bg-border2" : "bg-border"}`} />
       {comparedToName && (
-        <p className="m-0 text-[15px] leading-[1.6] font-light text-muted underline decoration-accent decoration-1 underline-offset-4">
+        <p className="m-0 text-[17px] lg:text-[15px] leading-[1.6] font-light text-muted underline decoration-accent decoration-1 underline-offset-4">
           Tot ce are <span className="text-fg">{comparedToName}</span>
           {items.length > 0 ? ", plus:" : "."}
         </p>
       )}
       {items.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm font-light text-fg">
+        <ul className="m-0 flex list-none flex-col gap-3 p-0 text-base font-light text-fg lg:text-sm">
           {items.map((f) => (
             <li key={f.rowId}>
               {f.label}

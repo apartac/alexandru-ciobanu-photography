@@ -30,7 +30,7 @@ export async function SiteFooter() {
           >
             {nav.logoTitle}
           </Link>
-          <p className="max-w-[30ch] text-base leading-[1.7] font-light text-muted">
+          <p className="max-w-[30ch] text-lg lg:text-base leading-[1.7] font-light text-muted">
             {editable.footer.tagline}
           </p>
         </div>

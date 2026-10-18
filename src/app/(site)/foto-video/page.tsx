@@ -42,7 +42,7 @@ export default async function PhotoVideoPricingPage() {
       <div className="relative z-1 bg-bg">
         <section className="px-6 pt-14 pb-16 lg:px-10 lg:pt-20 lg:pb-20">
           <div className="mx-auto max-w-300">
-            <p className="m-0 max-w-[52ch] text-base leading-[1.8] font-light text-muted" style={{ textWrap: "pretty" }}>
+            <p className="m-0 max-w-[52ch] text-lg lg:text-base leading-[1.8] font-light text-muted" style={{ textWrap: "pretty" }}>
               {interpolate(t.intro, { pricingYear })}
             </p>
 

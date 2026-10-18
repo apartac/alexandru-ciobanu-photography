@@ -34,7 +34,7 @@ export default async function ContactPage() {
           >
             {t.title}
           </h1>
-          <p className="m-0 max-w-[40ch] text-base leading-[1.8] font-light text-muted">
+          <p className="m-0 max-w-[40ch] text-lg lg:text-base leading-[1.8] font-light text-muted">
             {t.intro}
           </p>
           <div className="mt-2 flex flex-col gap-4.5">

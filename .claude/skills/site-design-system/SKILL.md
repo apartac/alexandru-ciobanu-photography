@@ -55,7 +55,7 @@ Dark is the default theme; light is an override. Reproduce these exactly as CSS 
 - **Form fields**: no boxed inputs — transparent background, `border:0`, a single `border-bottom:1px solid var(--border4)`, `padding:10px 0`, `outline:none`. Label sits above as an eyebrow-style tag.
 - **Section eyebrows**: small uppercase tag above a heading, sometimes numbered (`"01 — Lucrări alese"`, `"01"`/`"02"` step counters in the process grid).
 - Section rhythm on inner pages follows: full-viewport image hero with the page title centred on it → intro/lede paragraph → content grid/list → closing CTA band. Don't invent a different top-level rhythm without checking the mockup's page for that route.
-- **Hero titles are centred** on both axes, in `font-script`, on `HomeHero` and `AtmosphereHero` alike, sized `clamp(56px,8.6vw,140px)` (home) and `clamp(64px,10vw,165px)` (inner pages) — deliberately large, because Imperial Script's thin strokes need size to read. The gallery and article covers are the exception: they carry metadata (eyebrow, date) alongside the title and stay bottom-left.
+- **Hero titles are centred** on both axes on desktop (`lg+`), in `font-script`, on `HomeHero` and `AtmosphereHero` alike, sized `clamp(56px,8.6vw,140px)` (home) and `clamp(64px,10vw,165px)` (inner pages) — deliberately large, because Imperial Script's thin strokes need size to read. On mobile (below `lg`) they are small (30px home / 34px inner) and sit in the photo's bottom-right corner, overlaid on the image, with the subtitle right-aligned underneath (explicit user choice). The gallery and article covers are the exception: they carry metadata (eyebrow, date) alongside the title and stay bottom-left.
 
 ## 5. Content models (align MongoDB schemas to these shapes)
 
